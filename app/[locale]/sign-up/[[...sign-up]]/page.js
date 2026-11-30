@@ -12,12 +12,13 @@ import { Panel } from "@/components/site/Panel";
  * asked for an account and go straight into the application form. See
  * `safeRedirectPath` for why that parameter is never trusted as it arrives.
  *
- * The extra information a volunteer has to give — phone, area, college — is
- * deliberately *not* grafted onto this screen. Clerk establishes who somebody
- * is; what they are volunteering for is the temple's own question, lives in
- * `MarathonVolunteer`, has to be queryable by the coordinator, and changes
- * when the marathon changes. Pushing it into Clerk's metadata would put the
- * coordinator's list behind an API call to Clerk and make it unsearchable.
+ * The extra information a volunteer has to give — phone, when they can serve,
+ * how many books they are aiming at — is deliberately *not* grafted onto this
+ * screen. Clerk establishes who somebody is; what they are volunteering for is
+ * the temple's own question, lives in `MarathonVolunteer`, has to be queryable
+ * by the coordinator, and changes when the marathon changes. Pushing it into
+ * Clerk's metadata would put the coordinator's list behind an API call to Clerk
+ * and make it unsearchable.
  * Google sign-in needs nothing here either: it is enabled per instance in the
  * Clerk dashboard and this component renders whatever is switched on.
  */

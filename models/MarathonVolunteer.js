@@ -1,4 +1,12 @@
 import mongoose from "mongoose";
+import {
+  AGE_MAX,
+  AGE_MIN,
+  SERVE_DAYS,
+  SERVE_TIMES,
+  TARGET_MAX,
+  TARGET_MIN,
+} from "@/lib/marathon/volunteer-fields";
 
 /**
  * One person distributing books in the Gita Marathon — one row per account.
@@ -108,17 +116,37 @@ const MarathonVolunteerSchema = new mongoose.Schema(
 
     /* What the coordinator actually needs in order to decide, and nothing
        more. A volunteer form that asks for twelve things on a phone is a
-       volunteer form that does not get filled in. */
-    city: { type: String, default: "", trim: true, maxlength: 60 },
-    college: { type: String, default: "", trim: true, maxlength: 120 },
-    occupation: {
-      type: String,
-      enum: ["student", "working", "other"],
-      default: "student",
-    },
-    age: { type: Number, default: null, min: 12, max: 99 },
-    /** Free text — "I did the marathon last year with the Kankarbagh group". */
-    about: { type: String, default: "", trim: true, maxlength: 400 },
+       volunteer form that does not get filled in.
+
+       None of these is `required`, although the form insists on all of them.
+       Issuing stock loads a volunteer and calls `.save()`, which revalidates
+       the whole document — so a field marked required here would make the
+       first consignment to a volunteer who registered before these questions
+       existed fail on a box of books that is already on the counter. The form
+       and `registerVolunteer` are where "answer this" belongs; the schema's
+       job is to let a legacy row keep saving. */
+    age: { type: Number, default: null, min: AGE_MIN, max: AGE_MAX },
+    /* Which part of the day they can go out.
+
+       "" is in both enums on purpose. Mongoose runs a string enum validator
+       against an empty or null value as readily as against a typed one, so a
+       row that predates these questions — or any `.save()` of one — would
+       fail validation on a field nobody was ever asked. */
+    serveTime: { type: String, enum: [...SERVE_TIMES, ""], default: "" },
+    /** Only when `serveTime` is "other" — "late evening", "Sundays only". */
+    serveTimeOther: { type: String, default: "", trim: true, maxlength: 60 },
+    /** A band, not a count: "3-4", "4-5", "6-7". */
+    serveDays: { type: String, enum: [...SERVE_DAYS, ""], default: "" },
+    /**
+     * Books they are aiming at, in their own words.
+     *
+     * A declared intention and nothing more — never a cap, never compared
+     * against what they actually distribute by anything in this codebase. It
+     * is here because it is the one answer that tells a coordinator how much
+     * stock to put in somebody's hands on day one, before there is any
+     * history to go on.
+     */
+    gitaTarget: { type: Number, default: null, min: TARGET_MIN, max: TARGET_MAX },
 
     status: {
       type: String,

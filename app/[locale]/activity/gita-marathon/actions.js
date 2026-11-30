@@ -7,6 +7,14 @@ import { getFlag } from "@/lib/flags";
 import { getOptionalAuth, getSignedInUser } from "@/lib/auth-config";
 import { istDayKey } from "@/lib/panchang";
 import { normalizePhone, PHONE_PATTERN } from "@/lib/courses/phone";
+import {
+  AGE_MAX,
+  AGE_MIN,
+  SERVE_DAYS,
+  SERVE_TIMES,
+  TARGET_MAX,
+  TARGET_MIN,
+} from "@/lib/marathon/volunteer-fields";
 import { getOwnVolunteer } from "@/lib/marathon/volunteers";
 import { unsettledCash } from "@/lib/marathon/stats";
 import { toPlain } from "@/lib/serialize";
@@ -32,22 +40,41 @@ import MarathonVolunteer from "@/models/MarathonVolunteer";
 
 const PATH = "/[locale]/activity/gita-marathon";
 
-const registerSchema = z.object({
-  name: z.string().trim().min(2, "err_name").max(80, "err_name"),
-  phone: z
-    .string()
-    .transform(normalizePhone)
-    .refine((value) => PHONE_PATTERN.test(value), "err_phone"),
-  city: z.string().trim().max(60).default(""),
-  college: z.string().trim().max(120).default(""),
-  occupation: z.enum(["student", "working", "other"]).default("student"),
-  age: z.preprocess(
-    (value) => (value === "" || value == null ? null : Number(value)),
-    z.number().int().min(12, "err_age").max(99, "err_age").nullable(),
-  ),
-  about: z.string().trim().max(400).default(""),
-  locale: z.enum(["hi", "en"]).default("hi"),
-});
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "err_name").max(80, "err_name"),
+    age: z.preprocess(
+      (value) => (value === "" || value == null ? NaN : Number(value)),
+      z.number("err_age").int("err_age").min(AGE_MIN, "err_age").max(AGE_MAX, "err_age"),
+    ),
+    phone: z
+      .string()
+      .transform(normalizePhone)
+      .refine((value) => PHONE_PATTERN.test(value), "err_phone"),
+    serveTime: z.enum(SERVE_TIMES, "err_serve_time"),
+    serveTimeOther: z.string().trim().max(60).default(""),
+    serveDays: z.enum(SERVE_DAYS, "err_serve_days"),
+    gitaTarget: z.preprocess(
+      (value) => (value === "" || value == null ? NaN : Number(value)),
+      z
+        .number("err_target")
+        .int("err_target")
+        .min(TARGET_MIN, "err_target")
+        .max(TARGET_MAX, "err_target"),
+    ),
+    locale: z.enum(["hi", "en"]).default("hi"),
+  })
+  /* "Other" is only an answer once it says what it means, and the free-text
+     box is cleared otherwise so a volunteer who typed "late evening" and then
+     picked Morning does not leave a contradiction in the row. */
+  .refine(
+    (data) => data.serveTime !== "other" || data.serveTimeOther.length > 0,
+    { message: "err_serve_other", path: ["serveTimeOther"] },
+  )
+  .transform((data) => ({
+    ...data,
+    serveTimeOther: data.serveTime === "other" ? data.serveTimeOther : "",
+  }));
 
 /**
  * Registering to distribute books.
@@ -93,11 +120,11 @@ export async function registerVolunteer(input) {
           name: data.name,
           phone: data.phone,
           email,
-          city: data.city,
-          college: data.college,
-          occupation: data.occupation,
           age: data.age,
-          about: data.about,
+          serveTime: data.serveTime,
+          serveTimeOther: data.serveTimeOther,
+          serveDays: data.serveDays,
+          gitaTarget: data.gitaTarget,
           locale: data.locale,
         },
         /* `status` only on insert, so an update never reopens a door a

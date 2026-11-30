@@ -6,11 +6,13 @@ import { toast } from "sonner";
 import {
   BadgeCheck,
   BookOpen,
+  CalendarDays,
+  Clock3,
   LoaderCircle,
   Mail,
-  MapPin,
   Phone,
   ShieldOff,
+  Target,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,11 +24,15 @@ import { cn } from "@/lib/utils";
 /**
  * The coordinator's list, grouped by what has to be decided about it.
  *
- * Everybody waiting comes first and is shown in full — the area they gave,
- * their college, and whatever they wrote about themselves — because activating
- * somebody means letting them draw stock from the temple and collect money in
- * its name, and that decision should be made from what they said rather than
- * from a name and a tick box.
+ * Everybody waiting comes first and is shown in full — their age, the part of
+ * the day they can go out, how many days a week, and how many books they are
+ * aiming at — because activating somebody means letting them draw stock from
+ * the temple and collect money in its name, and that decision should be made
+ * from what they said rather than from a name and a tick box.
+ *
+ * The last two answers are also the first consignment: "6-7 days, aiming at
+ * 108" is how many books go into somebody's hands before there is any history
+ * to size the box from.
  *
  * Switching somebody off asks for a reason, and the reason is shown to the
  * volunteer on their own screen. Being cut off with no explanation is how a
@@ -129,8 +135,6 @@ function VolunteerCard({ volunteer, registered, t }) {
     });
   }
 
-  const where = [volunteer.city, volunteer.college].filter(Boolean).join(" · ");
-
   return (
     <Panel className={cn("p-5", TONE[volunteer.status])}>
       <div className="flex items-start justify-between gap-3">
@@ -178,26 +182,39 @@ function VolunteerCard({ volunteer, registered, t }) {
             </a>
           </li>
         )}
-        {where && (
+        {volunteer.serveTime && (
           <li className="flex items-start gap-2">
-            <MapPin
+            <Clock3
               className="mt-0.5 size-3.5 shrink-0 opacity-70"
               aria-hidden="true"
             />
-            <span className="min-w-0">{where}</span>
+            <span className="min-w-0">
+              {t(`mar_vol_serve_${volunteer.serveTime}`)}
+              {/* What they typed into "Other", which is the only part of this
+                  answer a roster can actually be built from. */}
+              {volunteer.serveTimeOther ? ` — ${volunteer.serveTimeOther}` : ""}
+            </span>
           </li>
         )}
-        <li className="text-xs">
-          {t(`mar_vol_occupation_${volunteer.occupation}`)}
-          {volunteer.age ? ` · ${t("mar_vol_age", { age: volunteer.age })}` : ""}
-        </li>
+        {volunteer.serveDays && (
+          <li className="flex items-center gap-2">
+            <CalendarDays
+              className="size-3.5 shrink-0 opacity-70"
+              aria-hidden="true"
+            />
+            {t("mar_vol_days", { days: volunteer.serveDays })}
+          </li>
+        )}
+        {volunteer.gitaTarget ? (
+          <li className="flex items-center gap-2">
+            <Target className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
+            {t("mar_vol_target", { target: volunteer.gitaTarget })}
+          </li>
+        ) : null}
+        {volunteer.age ? (
+          <li className="text-xs">{t("mar_vol_age", { age: volunteer.age })}</li>
+        ) : null}
       </ul>
-
-      {volunteer.about && (
-        <p className="mt-4 rounded-lg bg-muted/50 px-3 py-2.5 text-sm leading-relaxed text-foreground/90">
-          {volunteer.about}
-        </p>
-      )}
 
       {volunteer.decisionNote && volunteer.status === "suspended" && (
         <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive">
