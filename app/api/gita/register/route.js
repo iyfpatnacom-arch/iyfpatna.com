@@ -37,23 +37,22 @@ import { check, clientKey } from "@/lib/rate-limit";
  */
 
 /**
- * The birthday, as `YYYY-MM-DD`, and still optional.
+ * The birthday, as `YYYY-MM-DD`, and required.
+ *
+ * Required because the quiz is marked in age bands and the mahotsav is seated
+ * from them: a row with no birthday is one the office has to chase on the
+ * phone. Rows written before it was asked for keep their blank `dob` — the
+ * model still allows null — this only governs what is accepted now.
  *
  * The age is not taken from the request at all — it is derived from this below,
  * by the same helper the form validates with, so the two can never disagree
  * and a browser cannot claim to be twelve while holding a 1990 birthday.
  */
-const optionalDob = z.preprocess(
-  (value) => {
-    const text = String(value ?? "").trim();
-    /* A date box can hand back a full timestamp if something upstream has
-       widened it; only the day part has ever been asked for. */
-    return text === "" ? undefined : text.slice(0, 10);
-  },
-  z
-    .string()
-    .refine((value) => isAcceptableDob(value))
-    .optional(),
+const dobField = z.preprocess(
+  /* A date box can hand back a full timestamp if something upstream has
+     widened it; only the day part has ever been asked for. */
+  (value) => String(value ?? "").trim().slice(0, 10),
+  z.string().refine((value) => isAcceptableDob(value)),
 );
 
 const optionalText = (max) =>
@@ -78,7 +77,7 @@ const bodySchema = z.object({
     .string()
     .transform(normalizePhone)
     .refine((v) => PHONE_PATTERN.test(v)),
-  dob: optionalDob,
+  dob: dobField,
   occupation: z.enum(["student", "working", "other"]),
   /* Asked for, and required: the mahotsav is seated separately and the two
      WhatsApp groups are split the same way, so a blank here is a row somebody
@@ -158,10 +157,8 @@ export async function POST(request) {
     /* Both, deliberately. The birthday is what was given; the age is what the
        register sorts on and what the festival dashboard bands in the database,
        neither of which can do calendar arithmetic on a date of birth. */
-    if (data.dob !== undefined) {
-      details.dob = new Date(`${data.dob}T00:00:00.000Z`);
-      details.age = ageFromDob(data.dob);
-    }
+    details.dob = new Date(`${data.dob}T00:00:00.000Z`);
+    details.age = ageFromDob(data.dob);
     if (userId) details.clerkId = userId;
 
     /* An unpaid attempt for the same phone is picked up again rather than left

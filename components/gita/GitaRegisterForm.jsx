@@ -92,13 +92,15 @@ const buildSchema = (eventKeys) =>
       name: z.string().trim().min(2, "name"),
       phone: z.string().refine((v) => PHONE_PATTERN.test(normalizePhone(v)), "phone"),
       email: z.string().trim().email("email"),
-      /* Optional, as the age was. Anything typed has to be a real day inside
-         the window the route accepts — checked by the same helper, so the
-         browser rejects exactly what the server would. */
+      /* Required: the quiz is marked in age bands and the seating is planned
+         from them, so a blank birthday is a row somebody has to chase on the
+         phone. It has to be a real day inside the window the route accepts —
+         checked by the same helper, so the browser rejects exactly what the
+         server would. */
       dob: z
         .string()
         .trim()
-        .refine((v) => v === "" || isAcceptableDob(v), "dob"),
+        .refine((v) => isAcceptableDob(v), "dob"),
       occupation: z.enum(OCCUPATIONS, { message: "occupation" }),
       gender: z.enum(GENDERS, { message: "gender" }),
       institution: z.string().trim().max(120, "institution"),
@@ -232,7 +234,7 @@ export function GitaRegisterForm({
       /* The course checkout reads `age` out of this same profile and has a
          number box, not a date box. Leave one there for it rather than making
          somebody who registered here retype it. */
-      profile.age = values.dob ? String(ageFromDob(values.dob) ?? "") : "";
+      profile.age = String(ageFromDob(values.dob) ?? "");
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
     } catch {
       /* Nothing to do — next time they type it again. */
@@ -490,7 +492,7 @@ export function GitaRegisterForm({
         <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
           <Field
             id={id("dob")}
-            label={<Optional label={t("dob")} t={t} />}
+            label={t("dob")}
             error={fieldError("dob")}
           >
             <Input
