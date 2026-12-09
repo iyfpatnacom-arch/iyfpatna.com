@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { routing } from "@/i18n/routing";
 import { MANAGEMENT_COUNCIL, ORG } from "@/lib/site-config";
+import { Eyebrow } from "@/components/site/Ornaments";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -37,9 +38,7 @@ export default async function AboutPage({ params }) {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
-      <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-        {t("eyebrow")}
-      </p>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {t("title")}
       </h1>

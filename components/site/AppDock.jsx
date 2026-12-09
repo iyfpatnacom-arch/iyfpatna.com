@@ -93,7 +93,7 @@ export function AppDock() {
               />
               <span
                 className={cn(
-                  "relative z-10 w-full truncate text-center text-[10px] font-semibold leading-none",
+                  "relative z-10 w-full truncate text-center text-[11px] font-semibold leading-none",
                   active ? "text-foreground" : "text-muted-foreground"
                 )}
               >

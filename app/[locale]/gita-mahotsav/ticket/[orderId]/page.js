@@ -197,7 +197,7 @@ export default async function GitaTicketPage({ params, searchParams }) {
                       href={group.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 text-center text-[15px] font-semibold text-white shadow-lg shadow-[#25D366]/25 transition-colors hover:bg-[#1da851] focus-visible:ring-3 focus-visible:ring-[#25D366]/50 focus-visible:outline-none"
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-4 text-center text-[15px] font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-whatsapp-strong focus-visible:ring-3 focus-visible:ring-whatsapp/50 focus-visible:outline-none"
                     >
                       <WhatsappIcon className="size-5 shrink-0" />
                       {groups.length > 1

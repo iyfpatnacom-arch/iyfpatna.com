@@ -11,11 +11,18 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-instrument-sans);
   --font-hindi: var(--font-mukta);
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-strong: var(--whatsapp-strong);
+  --color-leaf: var(--leaf);
+  --color-leaf-deep: var(--leaf-deep);
+  --color-blossom: var(--blossom);
+  --color-blossom-deep: var(--blossom-deep);
+  --color-blossom-heart: var(--blossom-heart);
   --color-brand-ink: var(--brand-ink);
   --color-brand-ink-2: var(--brand-ink-2);
   --color-brand-ink-3: var(--brand-ink-3);
@@ -81,6 +88,25 @@
   --brand-purple-dark: #2a1b4a;
   --brand-cream: #fbf4ea;
 
+  /* WhatsApp's two published greens, kept apart by the job each can do.
+     #25D366, the light green everyone recognises, measures 2.0:1 under white
+     text — it stays for icons, hairlines and tinted panels, where contrast
+     rules do not apply. --whatsapp is the dark green WhatsApp itself puts
+     behind white type (4.9:1), so every WhatsApp *button* uses that. */
+  --whatsapp: #008069;
+  --whatsapp-strong: #00695a;
+
+  /* The ornament palette — the greens and pinks the devotional posters paint
+     their borders in. Theme-dependent, unlike the brand values above: a sage
+     that sits right on cream paper turns to moss on near-black, so the dark
+     theme lifts all five rather than leaning on opacity, which would just
+     grey them out. */
+  --leaf: #7f9e55;
+  --leaf-deep: #55753a;
+  --blossom: #ea8fae;
+  --blossom-deep: #cf6386;
+  --blossom-heart: #efb63f;
+
   /* Theme-dependent roles (light) */
   --glass: #4a3524;
   --glass-hi: rgba(255, 255, 255, 0.9);
@@ -108,7 +134,7 @@
      as `:root`, so var(--popover) here picks up whichever value is in
      force. */
   --clerk-surface: color-mix(in oklab, var(--popover) 93%, transparent);
-  --primary: #b4640c;
+  --primary: #ad5f0b;
   --primary-foreground: #fffaf2;
   --secondary: #f4f1ec;
   --secondary-foreground: #1f150d;
@@ -138,7 +164,7 @@
   --radius: 0.625rem;
   --sidebar: #fffdf9;
   --sidebar-foreground: #1f150d;
-  --sidebar-primary: #b4640c;
+  --sidebar-primary: #ad5f0b;
   --sidebar-primary-foreground: #fffaf2;
   --sidebar-accent: #f2e9dc;
   --sidebar-accent-foreground: #1f150d;
@@ -165,6 +191,12 @@
   --popover-foreground: var(--brand-cream);
   --primary: var(--brand-gold);
   --primary-foreground: var(--brand-ink);
+
+  --leaf: #9cbd6f;
+  --leaf-deep: #7ba251;
+  --blossom: #f2a7bd;
+  --blossom-deep: #e08aa4;
+  --blossom-heart: var(--brand-gold-light);
   --secondary: color-mix(in oklab, white 10%, transparent);
   --secondary-foreground: var(--brand-cream);
   --muted: color-mix(in oklab, white 8%, transparent);
@@ -232,6 +264,22 @@
        fixed-attachment, so it repainted on every scroll frame and tinted every
        surface laid over it — which is what made ordinary cards read as heavy.
        Colour now comes from the components that need it, not from the page. */
+
+    /* The tooth of the paper the devotional posters this site borrows from are
+       painted on. Monochrome fractal noise at 3% — far too faint to see as
+       texture, just enough to stop the cream reading as a flat screen fill.
+       `stitchTiles` makes the 180px tile seamless.
+
+       A tiled background-image, not a fixed overlay: it scrolls with the page
+       and sits under every surface, so nothing has to opt out of it and there
+       is no extra compositing layer. One rasterise, then repeat. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.03'/%3E%3C/svg%3E");
+  }
+
+  /* Grey noise over near-black reads as dust rather than paper, so the dark
+     theme takes about half as much of it. */
+  .dark body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.016'/%3E%3C/svg%3E");
   }
   html {
     @apply font-sans;
@@ -254,6 +302,13 @@
 
   body {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Paragraphs only, and only the last two lines: `pretty` pulls a word down
+     off a full line rather than leaving a single word stranded under the
+     block. Headings keep `balance`, which they set themselves. */
+  p {
+    text-wrap: pretty;
   }
 
   /* Native select popups, in dark mode.
@@ -417,9 +472,9 @@
   to { transform: translateX(-50%); }
 }
 
-/* Lotus mandala behind the hero copy. One full turn every four minutes: slow
-   enough that nobody catches it moving, present enough that the page is never
-   quite static. */
+/* Lotus mandala behind the Yatra promo copy. One full turn every four minutes:
+   slow enough that nobody catches it moving, present enough that the panel is
+   never quite static. */
 @keyframes mandalaTurn {
   from { transform: translateY(-50%) rotate(0deg); }
   to { transform: translateY(-50%) rotate(360deg); }

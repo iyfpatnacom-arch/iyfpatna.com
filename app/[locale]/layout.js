@@ -1,5 +1,5 @@
 import {
-  Plus_Jakarta_Sans,
+  Instrument_Sans,
   Mukta,
   Instrument_Serif,
   Fraunces,
@@ -31,10 +31,16 @@ import { PageTransition } from "@/components/PageTransition";
 import { PwaInstallGate } from "@/components/pwa/PwaInstallGate";
 import "../globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// The site's text face. Plus Jakarta Sans was here and is one of the handful
+// of grotesques now so widely deployed that it reads as a default rather than
+// a choice; Instrument Sans is the sibling of the Instrument Serif already
+// loaded below, so the two share proportions and the display lines stop
+// looking borrowed. Variable 400-700, which covers every weight used on the
+// site (nothing here asks for 800). Latin only, as Jakarta was: Devanagari
+// comes from Mukta, which `[lang="hi"]` puts in front of this in globals.css.
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
 });
 
 const mukta = Mukta({
@@ -189,7 +195,7 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html
       lang={locale}
-      className={`${jakarta.variable} ${mukta.variable} ${instrumentSerif.variable} ${fraunces.variable} ${kaushan.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${mukta.variable} ${instrumentSerif.variable} ${fraunces.variable} ${kaushan.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">

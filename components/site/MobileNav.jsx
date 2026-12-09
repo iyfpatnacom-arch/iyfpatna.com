@@ -211,7 +211,7 @@ export function MobileNav({
           <Button
             size="lg"
             variant="outline"
-            className="w-full rounded-full border-[#25D366]/40 text-[#128C7E] hover:bg-[#25D366]/10 dark:text-[#25D366]"
+            className="w-full rounded-full border-[#25D366]/40 text-whatsapp hover:bg-[#25D366]/10 dark:text-[#25D366]"
             render={
               <a
                 href={whatsappUrl}

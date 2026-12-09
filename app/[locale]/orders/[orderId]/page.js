@@ -151,7 +151,7 @@ export default async function OrderPage({ params, searchParams }) {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-base font-semibold text-white shadow-lg shadow-[#25D366]/25 transition-colors hover:bg-[#1da851] focus-visible:ring-3 focus-visible:ring-[#25D366]/50 focus-visible:outline-none"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp text-base font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-whatsapp-strong focus-visible:ring-3 focus-visible:ring-whatsapp/50 focus-visible:outline-none"
                 >
                   <WhatsappIcon className="size-5" />
                   {t("whatsapp_cta")}

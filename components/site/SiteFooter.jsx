@@ -1,4 +1,6 @@
 import { useTranslations } from "next-intl";
+import { ScallopEdge, VineSpray } from "@/components/site/Ornaments";
+import { Sway } from "@/components/site/OrnamentMotion";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import NextLink from "next/link";
 import { Link } from "@/i18n/navigation";
@@ -83,9 +85,40 @@ export function SiteFooter() {
   return (
     <footer
       data-site-footer
-      className="mt-auto border-t border-border/70 bg-muted/25"
+      className="relative mt-auto overflow-hidden border-t border-border/70 bg-muted/25"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      {/* Growing up out of the scalloped lip, not hanging down into it:
+          rotated a half-turn so the branches reach in from the bottom
+          corners. Quieter than the hero's pair at 45% — this one is behind
+          five columns of links, and the links have to stay first. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden opacity-45 sm:block"
+        aria-hidden="true"
+      >
+        <Sway
+          className="absolute -bottom-10 -left-10 rotate-180"
+          origin="top left"
+          duration={11.5}
+          amount={1.2}
+        >
+          <VineSpray className="size-40" />
+        </Sway>
+        <Sway
+          className="absolute -right-10 -bottom-10 rotate-180"
+          origin="top right"
+          duration={12.8}
+          delay={2.3}
+          amount={1.2}
+        >
+          <VineSpray flip className="size-40" />
+        </Sway>
+      </div>
+      {/* The lobed lip the poster's plinth and curtain tops both carry. It
+          hangs off the footer's own top border, so the join between page and
+          footer stops being a ruled line and becomes an edge. */}
+      <ScallopEdge className="-mt-px" />
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-12">
         <div className="grid md:grid-cols-12 md:gap-10">
           {/* Identity */}
           <div className="mb-5 md:col-span-4 md:mb-0">
@@ -93,7 +126,7 @@ export function SiteFooter() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:mt-4 md:max-w-xs">
               {t("about_line")}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground/80 md:mt-4 md:max-w-xs">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground md:mt-4 md:max-w-xs">
               {t("founder")}
             </p>
           </div>

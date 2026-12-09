@@ -96,7 +96,7 @@ export function GitaPromoModal({ href, poster, eyebrow, lines, title, facts }) {
         <DialogPrimitive.Popup
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-brand-ink text-brand-cream shadow-[0_30px_80px_-20px_rgba(242,166,59,0.45)] ring-1 ring-brand-gold/30 outline-none duration-300 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-90 data-open:slide-in-from-bottom-4 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-brand-ink text-brand-cream shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-brand-gold/30 outline-none duration-300 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-90 data-open:slide-in-from-bottom-4 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
         >
           {/* The countdown. Its animation *is* the timer. */}
           <div className="absolute inset-x-0 top-0 z-30 h-1 bg-white/10">
@@ -133,7 +133,7 @@ export function GitaPromoModal({ href, poster, eyebrow, lines, title, facts }) {
             />
 
             <div className="absolute top-4 right-14 left-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-gold px-2.5 py-1 text-[11px] font-bold tracking-wider text-brand-ink uppercase shadow-[0_6px_20px_-4px_rgba(242,166,59,0.9)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-gold px-2.5 py-1 text-[11px] font-bold tracking-wider text-brand-ink uppercase shadow-[0_4px_12px_-4px_rgba(16,10,6,0.55)]">
                 <span className="relative flex size-2" aria-hidden="true">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-ink/60" />
                   <span className="relative inline-flex size-2 rounded-full bg-brand-ink" />
@@ -182,7 +182,7 @@ export function GitaPromoModal({ href, poster, eyebrow, lines, title, facts }) {
                     key={label}
                     className="rounded-xl border border-brand-cream/12 bg-brand-cream/[0.05] px-2.5 py-2 text-start"
                   >
-                    <dt className="flex items-center gap-1 text-[10px] font-medium text-brand-cream/60">
+                    <dt className="flex items-center gap-1 text-[11px] font-medium text-brand-cream/70">
                       <Icon className="size-3 shrink-0 text-brand-gold" aria-hidden="true" />
                       <span className="truncate">{label}</span>
                     </dt>
@@ -200,7 +200,7 @@ export function GitaPromoModal({ href, poster, eyebrow, lines, title, facts }) {
             <Link
               href={href}
               onClick={close}
-              className="group relative mt-5 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand-gold-light via-brand-gold to-brand-gold-deep text-base font-bold text-brand-ink shadow-[0_12px_30px_-8px_rgba(242,166,59,0.9)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="group relative mt-5 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand-gold-light via-brand-gold to-brand-gold-deep text-base font-bold text-brand-ink shadow-[0_10px_24px_-8px_rgba(16,10,6,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
               <span
                 className="gita-shimmer pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-20deg] bg-white/45"

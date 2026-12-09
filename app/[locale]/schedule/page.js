@@ -11,6 +11,7 @@ import { WhatsappAutoJoin } from "@/components/home/WhatsappAutoJoin";
 import { DAILY_SCHEDULE, ORG } from "@/lib/site-config";
 import { getTempleWhatsappGroupUrl } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import { Eyebrow } from "@/components/site/Ornaments";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -76,9 +77,7 @@ export default async function SchedulePage({ params }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-        {t("eyebrow")}
-      </p>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {t("title")}
       </h1>
@@ -181,7 +180,7 @@ export default async function SchedulePage({ params }) {
 
         <Button
           size="lg"
-          className="w-full shrink-0 rounded-full bg-[#25D366] px-5 text-white hover:bg-[#1da851] focus-visible:ring-[#25D366]/40 sm:w-auto"
+          className="w-full shrink-0 rounded-full bg-whatsapp px-5 text-white hover:bg-whatsapp-strong focus-visible:ring-whatsapp/40 sm:w-auto"
           render={
             <a
               href={templeWhatsappUrl}

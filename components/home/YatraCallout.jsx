@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { YATRA_ENABLED, YATRA_URL, yatraIsExternal } from "@/lib/site-config";
 import { Link } from "@/i18n/navigation";
+import { Eyebrow } from "@/components/site/Ornaments";
 
 /**
  * Vrindavan Yatra callout.
@@ -35,9 +36,7 @@ export function YatraCallout() {
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-6 rounded-2xl border border-primary/25 bg-card p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-              {t("yatra_eyebrow")}
-            </p>
+            <Eyebrow>{t("yatra_eyebrow")}</Eyebrow>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
               {t("yatra_title")}
             </h2>

@@ -33,6 +33,7 @@ import {
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { getFlag } from "@/lib/flags";
+import { Eyebrow } from "@/components/site/Ornaments";
 import {
   DONATION_COMPLIANCE,
   DONATION_HELPLINE,
@@ -184,9 +185,7 @@ export default async function DonatePage({ params }) {
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         {/* ---------------------------------------------------------- hero */}
-        <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-          {t(heroKey("eyebrow"))}
-        </p>
+        <Eyebrow>{t(heroKey("eyebrow"))}</Eyebrow>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {t(heroKey("title"))}
         </h1>

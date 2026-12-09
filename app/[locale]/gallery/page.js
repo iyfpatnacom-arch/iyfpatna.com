@@ -4,6 +4,7 @@ import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { GalleryGridSkeleton } from "@/components/gallery/GallerySkeleton";
 import { routing } from "@/i18n/routing";
 import { GALLERY_IMAGES } from "@/lib/site-config";
+import { Eyebrow } from "@/components/site/Ornaments";
 
 export const revalidate = 300;
 
@@ -62,9 +63,7 @@ export default async function GalleryPage({ params }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-        {t("eyebrow")}
-      </p>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {t("title")}
       </h1>

@@ -17,7 +17,7 @@ export function ParentOrg() {
   const t = useTranslations("home");
 
   return (
-    <section className="border-b border-border/70">
+    <section>
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-14">
         <div className="flex items-center gap-4 lg:flex-col lg:items-start">
           <IskconLogo
@@ -30,7 +30,11 @@ export function ParentOrg() {
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("about_title")}
           </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+          {/* The column is 3xl wide because the logo beside it needs the
+              room, but the paragraph does not have to fill it: at 15px that
+              was ~106 characters a line, half again over a comfortable
+              measure. Capped in `ch` so it holds at any font size. */}
+          <p className="mt-4 max-w-[68ch] text-[15px] leading-relaxed text-pretty text-muted-foreground">
             {t("about_body")}
           </p>
 

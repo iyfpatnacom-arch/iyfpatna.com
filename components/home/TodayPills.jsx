@@ -261,7 +261,7 @@ function TodayOverlay({ className }) {
               href={item.href}
               className={
                 item.tone === "joy"
-                  ? "inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-gold px-2.5 py-1 text-[11px] font-semibold text-brand-ink shadow-[0_6px_20px_-6px_rgba(242,166,59,0.9)] transition-transform active:scale-[0.97]"
+                  ? "inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-gold px-2.5 py-1 text-[11px] font-semibold text-brand-ink shadow-[0_6px_16px_-6px_rgba(16,10,6,0.4)] transition-transform active:scale-[0.97]"
                   : "inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md backdrop-saturate-125 transition-transform active:scale-[0.97]"
               }
             >

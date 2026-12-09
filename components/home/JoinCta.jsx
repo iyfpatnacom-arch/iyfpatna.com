@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ORG } from "@/lib/site-config";
+import { FloralSprig } from "@/components/site/Ornaments";
 
 /** Google Maps search for the temple, built from the one address constant. */
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -15,6 +16,7 @@ export function JoinCta() {
     <section>
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center sm:px-10">
+          <FloralSprig className="mb-5" />
           <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
             {t("join_title")}
           </h2>

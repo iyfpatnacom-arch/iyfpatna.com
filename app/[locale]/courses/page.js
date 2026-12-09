@@ -4,6 +4,7 @@ import { ProgramsList } from "@/components/programs/ProgramsList";
 import { routing } from "@/i18n/routing";
 import { FALLBACK_COURSES } from "@/lib/site-config";
 import { courseCardExtras } from "@/lib/courses/catalog";
+import { Eyebrow } from "@/components/site/Ornaments";
 
 export const revalidate = 300;
 
@@ -53,9 +54,7 @@ export default async function CoursesPage({ params }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-        {t("eyebrow")}
-      </p>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {t("title")}
       </h1>

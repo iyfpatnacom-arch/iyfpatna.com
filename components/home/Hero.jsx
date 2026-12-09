@@ -11,6 +11,13 @@ import {
   yatraIsExternal,
 } from "@/lib/site-config";
 import { TodayPills } from "./TodayPills";
+import {
+  ARCH_CLIP_ID,
+  ArchClipDef,
+  ArchOutline,
+  VineSpray,
+} from "@/components/site/Ornaments";
+import { PushpaVarsha, Sway } from "@/components/site/OrnamentMotion";
 
 /**
  * Home hero.
@@ -48,8 +55,10 @@ export function Hero({ darshan = null }) {
   const format = useFormatter();
 
   return (
-    <section className="relative overflow-hidden border-b border-border/70">
+    <section className="relative overflow-hidden">
       <HeroAura />
+      <HeroVines />
+      <ArchClipDef />
 
       <div className="relative mx-auto grid w-full max-w-6xl gap-5 px-4 pt-5 pb-10 sm:px-6 sm:py-20 md:gap-10 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14">
         <div>
@@ -115,7 +124,16 @@ export function Hero({ darshan = null }) {
             aria-hidden="true"
           />
 
-          <div className="relative aspect-4/5 w-full overflow-hidden rounded-2xl border border-border bg-muted">
+          {/* The niche. `clip-path` cuts the cusped arch out of the top of
+              the picture and <ArchOutline> draws the same curve back over it
+              in gold, so the photograph sits in an arch the way the deity
+              does on a temple altar. No `border` any more: a border follows
+              the box, not the clip, and would have run straight across the
+              lobes. */}
+          <div
+            className="relative aspect-4/5 w-full overflow-hidden bg-muted"
+            style={{ clipPath: `url(#${ARCH_CLIP_ID})` }}
+          >
             <IkImage
               src={darshan?.url ?? HERO_IMAGE}
               alt={darshan ? t("darshan_image_alt") : t("hero_image_alt")}
@@ -125,7 +143,7 @@ export function Hero({ darshan = null }) {
               className="object-cover"
             />
             {darshan ? (
-              <p className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              <p className="absolute top-8 left-3 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                 <span className="size-1.5 rounded-full bg-brand-gold" aria-hidden="true" />
                 {t("darshan_caption", {
                   date: format.dateTime(new Date(`${darshan.date}T00:00:00+05:30`), {
@@ -136,9 +154,16 @@ export function Hero({ darshan = null }) {
                 })}
               </p>
             ) : null}
+            <PushpaVarsha />
             <YatraPill />
             <TodayPills variant="overlay" className="md:hidden" />
           </div>
+
+          {/* Sibling of the frame, not a child of it: inside, the clip would
+              shave the stroke down its length and lose it altogether around
+              the bottom corners. Out here it traces the same path at full
+              weight, and `pointer-events-none` keeps it off the pill. */}
+          <ArchOutline />
         </div>
       </div>
     </section>
@@ -158,7 +183,7 @@ function YatraPill() {
   if (!YATRA_ENABLED) return null;
 
   const className =
-    "group absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-brand-gold py-1.5 pr-2.5 pl-3 text-xs font-semibold text-brand-ink shadow-[0_8px_24px_-6px_rgba(242,166,59,0.95)] ring-1 ring-white/40 transition-transform hover:scale-[1.04] active:scale-[0.97]";
+    "group absolute top-8 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-brand-gold py-1.5 pr-2.5 pl-3 text-xs font-semibold text-brand-ink shadow-[0_8px_20px_-6px_rgba(16,10,6,0.45)] ring-1 ring-white/40 transition-transform hover:scale-[1.04] active:scale-[0.97]";
   const content = (
     <>
       <span className="relative flex size-2" aria-hidden="true">
@@ -192,53 +217,54 @@ function YatraPill() {
 /**
  * The warmth behind the hero.
  *
- * Two soft lamps and a lotus mandala, all of it decorative and none of it
- * carrying meaning — which is why the whole layer is `aria-hidden` and inert
- * to the pointer. It is kept faint on purpose: the page's colour is supposed
- * to come from the photograph and the gold buttons, and an aura that competes
- * with those turns a calm page into a busy one.
- *
- * The mandala sits behind the text column rather than the picture, on wide
- * screens only. On a phone the photograph covers this entire area, so drawing
- * it there would cost a paint nobody ever sees.
+ * Two soft lamps, decorative and carrying no meaning — which is why the whole
+ * layer is `aria-hidden` and inert to the pointer. It is kept faint on purpose:
+ * the page's colour is supposed to come from the photograph and the gold
+ * buttons, and an aura that competes with those turns a calm page into a busy
+ * one.
  */
 function HeroAura() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="animate-glow-pulse absolute -top-28 -left-24 size-72 rounded-full bg-brand-gold/15 blur-3xl" />
       <div className="absolute right-1/3 -bottom-40 size-80 rounded-full bg-brand-purple/10 blur-3xl" />
-      <Mandala className="animate-mandala absolute top-1/2 -left-40 hidden size-152 -translate-y-1/2 text-primary/[0.07] md:block" />
     </div>
   );
 }
 
 /**
- * A twelve-petal lotus mandala in line art.
+ * Flowering vines in the hero's top corners.
  *
- * Drawn rather than shipped as an asset: it is three circles and one petal
- * repeated on a rotation, so the markup is smaller than the request for a file
- * would be, and it inherits `currentColor` — which is what lets one shape work
- * in both themes.
+ * The one place on the site that quotes the invitation-card border directly,
+ * painted the way the poster paints it — sage leaves, rose and cream blossoms,
+ * gold hearts. Held at 70% rather than full strength, and pulled off-canvas on
+ * both sides so the branches enter the frame rather than sitting inside it:
+ * two complete botanical sprays either side of a headline is a wedding card,
+ * not a home page, and the headline has to win.
+ *
+ * Opacity on the wrapper, not colour on it — these carry five colours of their
+ * own now, so there is nothing for a `text-*` class to tint.
+ *
+ * Hidden below `sm`: on a phone the hero is the headline and the photograph
+ * with nothing to spare around them, and the sprays would land on the type.
  */
-function Mandala({ className = "" }) {
+function HeroVines() {
   return (
-    <svg
-      viewBox="0 0 200 200"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-      className={className}
+    <div
+      className="pointer-events-none absolute inset-x-0 top-0 hidden opacity-70 sm:block"
+      aria-hidden="true"
     >
-      <circle cx="100" cy="100" r="26" />
-      <circle cx="100" cy="100" r="64" />
-      <circle cx="100" cy="100" r="96" strokeDasharray="2 6" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <path
-          key={i}
-          d="M100 100 C 114 74, 114 44, 100 16 C 86 44, 86 74, 100 100 Z"
-          transform={`rotate(${i * 30} 100 100)`}
-        />
-      ))}
-    </svg>
+      <Sway className="absolute -top-6 -left-8" origin="top left">
+        <VineSpray className="size-44 lg:size-52" />
+      </Sway>
+      <Sway
+        className="absolute -top-6 -right-8"
+        origin="top right"
+        delay={1.7}
+        duration={10.5}
+      >
+        <VineSpray flip className="size-44 lg:size-52" />
+      </Sway>
+    </div>
   );
 }

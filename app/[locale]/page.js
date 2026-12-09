@@ -6,6 +6,8 @@ import { YatraCallout } from "@/components/home/YatraCallout";
 import { ParentOrg } from "@/components/home/ParentOrg";
 import { JoinCta } from "@/components/home/JoinCta";
 import { GitaPromo } from "@/components/gita/GitaPromo";
+import { SectionRule } from "@/components/site/Ornaments";
+import { Reveal } from "@/components/site/OrnamentMotion";
 import { routing } from "@/i18n/routing";
 import { ORG } from "@/lib/site-config";
 import { getWhatsappGroupUrl } from "@/lib/settings";
@@ -52,10 +54,19 @@ export default async function HomePage({ params }) {
   return (
     <>
       <Hero darshan={darshan} />
+      <Reveal>
+        <SectionRule />
+      </Reveal>
       <Pillars />
+      <Reveal>
+        <SectionRule />
+      </Reveal>
       <WhatsappJoin href={whatsappUrl} />
       <YatraCallout />
       <ParentOrg />
+      <Reveal>
+        <SectionRule />
+      </Reveal>
       <JoinCta />
 
       {/* The Gita Mahotsav popup, a moment after the page paints and once a
