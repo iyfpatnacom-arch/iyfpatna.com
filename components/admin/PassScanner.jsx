@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { CalendarCheck, Camera, CameraOff, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,10 +30,43 @@ import { admitByOrderId, admitPass } from "@/app/[locale]/admin/registrations/ac
  * only for the festival: a pass bought at the combined fee opens two doors, and
  * a volunteer standing at one of them says which once, at the top of their
  * shift, instead of answering a question for every person in the queue.
+ *
+ * Every verdict also raises a toast. The result card is the thing read at arm's
+ * length, but it sits in the right-hand column, and on a phone held up to a
+ * pass that column is below the camera and off screen — so a volunteer scanning
+ * a queue got a buzz and no words. The toast lands over the viewfinder in the
+ * colour of the outcome, which is the one place the eye already is.
  */
 
 const SCAN_EVERY_MS = 250;
 const SAME_CODE_COOLDOWN_MS = 4000;
+
+/**
+ * Every toast replaces the last rather than stacking under it: at the door the
+ * only verdict that matters is the person standing in front of you, and five
+ * stale cards covering the viewfinder is worse than none.
+ */
+const TOAST_ID = "pass-scan";
+
+/**
+ * Which colour each outcome speaks in. `richColors` is asked for per toast
+ * rather than switched on for the whole site's `<Toaster>`: at a door, green
+ * and red carry the message before the words do, which is not true of a
+ * "coupon saved" toast elsewhere in the admin.
+ */
+const TOAST_KIND = {
+  admitted: "success",
+  already: "warning",
+  wrong_event: "warning",
+  choose_event: "info",
+  unpaid: "error",
+  not_found: "error",
+  invalid: "error",
+};
+
+/* A failure stays up long enough to be read and acted on; a green one gets out
+   of the way of the next pass. */
+const TOAST_MS = { success: 2500, info: 6000, warning: 5000, error: 5000 };
 
 /** Pulls { orderId, token } out of whatever a pass QR contains. */
 function parsePass(raw) {
@@ -105,11 +139,55 @@ export function PassScanner({ events = [] }) {
     setSupported(typeof window !== "undefined" && "BarcodeDetector" in window);
   }, []);
 
-  const report = useCallback((outcome) => {
-    setResult(outcome);
-    feedback(outcome?.status);
-    if (outcome?.status === "admitted") setCount((current) => current + 1);
-  }, []);
+  /**
+   * The verdict, said three ways: the card, the buzz, and a toast over the
+   * viewfinder.
+   *
+   * The toast's body is whatever the outcome actually knows — the name to check
+   * against the face, the event the register was marked for, and for a repeat
+   * scan the time it was first used. A pass that could not be read at all names
+   * nobody, so that toast is its title alone rather than an empty line.
+   */
+  const announce = useCallback(
+    (outcome) => {
+      const status = outcome?.status;
+      if (!status) return;
+
+      const kind = TOAST_KIND[status] ?? "error";
+      const lines = [];
+      if (outcome.person?.name) lines.push(outcome.person.name);
+      if (outcome.eventLabel && status !== "choose_event") lines.push(outcome.eventLabel);
+      if (status === "already" && outcome.at) {
+        lines.push(
+          t("admit_already_at", {
+            time: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+              timeStyle: "short",
+              timeZone: "Asia/Kolkata",
+            }).format(new Date(outcome.at)),
+          })
+        );
+      }
+      if (status === "choose_event") lines.push(t("admit_choose_event_prompt"));
+
+      toast[kind](t(`admit_${status}`), {
+        id: TOAST_ID,
+        description: lines.length > 0 ? lines.join(" · ") : undefined,
+        duration: TOAST_MS[kind],
+        richColors: true,
+      });
+    },
+    [locale, t]
+  );
+
+  const report = useCallback(
+    (outcome) => {
+      setResult(outcome);
+      feedback(outcome?.status);
+      if (outcome?.status === "admitted") setCount((current) => current + 1);
+      announce(outcome);
+    },
+    [announce]
+  );
 
   const handleCode = useCallback(
     async (raw) => {
@@ -156,9 +234,13 @@ export function PassScanner({ events = [] }) {
       setRunning(true);
     } catch {
       setCameraError(true);
+      /* Said twice on purpose: the message in the dark viewfinder explains the
+         fix, and the toast is what a volunteer who already tapped away from
+         the frame actually notices. */
+      toast.error(t("scan_camera_error"), { id: TOAST_ID, richColors: true });
       stop();
     }
-  }, [stop]);
+  }, [stop, t]);
 
   /* The scan loop, alive only while the camera is. */
   useEffect(() => {

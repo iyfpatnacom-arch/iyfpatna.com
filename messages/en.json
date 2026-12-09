@@ -1225,7 +1225,14 @@
     "mar_col_upi": "UPI",
     "mar_tx_upi_utr": "UTR …{reference}",
     "mar_tx_upi_time": "at {reference}",
-    "mar_tx_upi_match": "found it"
+    "mar_tx_upi_match": "found it",
+    "nav_gita_kicker": "Festival",
+    "nav_gita_hint": "The two screens the festival runs on — how it is going, and the door.",
+    "nav_gita_dashboard": "Festival dashboard",
+    "nav_gita_dashboard_hint": "Registrations day by day, by event, who is registering and who sent them.",
+    "nav_gita_scan": "Attendance scanner",
+    "nav_gita_scan_hint": "Point a phone at each pass QR and mark the holder present at the door.",
+    "nav_everything_else": "Everything else"
   },
   "auth": {
     "sign_in": "Sign in",

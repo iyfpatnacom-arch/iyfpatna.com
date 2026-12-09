@@ -1225,7 +1225,14 @@
     "mar_col_upi": "UPI",
     "mar_tx_upi_utr": "UTR …{reference}",
     "mar_tx_upi_time": "{reference} बजे",
-    "mar_tx_upi_match": "मिल गया"
+    "mar_tx_upi_match": "मिल गया",
+    "nav_gita_kicker": "उत्सव",
+    "nav_gita_hint": "उत्सव की दो स्क्रीन — कैसा चल रहा है, और द्वार पर उपस्थिति।",
+    "nav_gita_dashboard": "उत्सव डैशबोर्ड",
+    "nav_gita_dashboard_hint": "दिन-ब-दिन रजिस्ट्रेशन, कार्यक्रम के हिसाब से, कौन रजिस्टर कर रहा है और किसके कहने पर।",
+    "nav_gita_scan": "उपस्थिति स्कैनर",
+    "nav_gita_scan_hint": "हर पास का QR मोबाइल से स्कैन करके द्वार पर उपस्थिति दर्ज करें।",
+    "nav_everything_else": "बाकी सब"
   },
   "auth": {
     "sign_in": "साइन इन करें",
