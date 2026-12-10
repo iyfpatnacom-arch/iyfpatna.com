@@ -183,7 +183,7 @@ export default async function LocaleLayout({ children, params }) {
           </main>
           <SiteFooter />
         </div>
-        <AppDock />
+        <AppDock clerkConfigured={clerkConfigured} />
         <WhatsappFab href={whatsappUrl} />
         <PwaInstallGate />
         <YatraPromoModal />
