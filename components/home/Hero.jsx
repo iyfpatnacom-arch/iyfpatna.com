@@ -14,7 +14,8 @@ import { TodayPills } from "./TodayPills";
 import {
   ARCH_CLIP_ID,
   ArchClipDef,
-  ArchOutline,
+  ArchFrame,
+  Curtains,
   VineSpray,
 } from "@/components/site/Ornaments";
 import { PushpaVarsha, Sway } from "@/components/site/OrnamentMotion";
@@ -113,8 +114,16 @@ export function Hero({ darshan = null }) {
 
         {/* The halo is a sibling rather than a child of the frame: the frame
             clips its own contents so the photograph keeps its corners, and a
-            glow drawn inside it would be clipped along with them. */}
-        <div className="relative">
+            glow drawn inside it would be clipped along with them.
+
+            The top margin is for the echo arch, not for the picture. The echo
+            is drawn 6% of the picture's height *above* it, which is 27px on a
+            phone and 45px at `sm` — and that overhang sits outside this box,
+            so the grid's own gap does not know about it and the badge line
+            above ends up touching the outer curve. The margin buys back the
+            overhang and a little more. It is only needed while the hero is
+            stacked; from `lg` the picture is beside the text, not under it. */}
+        <div className="relative mt-8 sm:mt-12 lg:mt-0">
           <div
             className="animate-glow-pulse pointer-events-none absolute -inset-2 rounded-[2rem] bg-brand-gold/25 blur-2xl dark:bg-brand-gold/20"
             aria-hidden="true"
@@ -125,11 +134,11 @@ export function Hero({ darshan = null }) {
           />
 
           {/* The niche. `clip-path` cuts the cusped arch out of the top of
-              the picture and <ArchOutline> draws the same curve back over it
-              in gold, so the photograph sits in an arch the way the deity
-              does on a temple altar. No `border` any more: a border follows
-              the box, not the clip, and would have run straight across the
-              lobes. */}
+              the picture and <ArchFrame> draws the same opening back over it
+              as a hairline, so the photograph sits in an arch the way the
+              deity does on a temple altar. No `border` anywhere: a border
+              follows the box, not the clip, and would have run straight
+              across the lobes. */}
           <div
             className="relative aspect-4/5 w-full overflow-hidden bg-muted"
             style={{ clipPath: `url(#${ARCH_CLIP_ID})` }}
@@ -143,7 +152,7 @@ export function Hero({ darshan = null }) {
               className="object-cover"
             />
             {darshan ? (
-              <p className="absolute top-8 left-3 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              <p className="absolute top-[25%] left-3 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                 <span className="size-1.5 rounded-full bg-brand-gold" aria-hidden="true" />
                 {t("darshan_caption", {
                   date: format.dateTime(new Date(`${darshan.date}T00:00:00+05:30`), {
@@ -157,13 +166,17 @@ export function Hero({ darshan = null }) {
             <PushpaVarsha />
             <YatraPill />
             <TodayPills variant="overlay" className="md:hidden" />
+
+            {/* Last child, and the only thing in here above the pills: for
+                the first two seconds this layer is the whole picture. */}
+            <Curtains />
           </div>
 
           {/* Sibling of the frame, not a child of it: inside, the clip would
-              shave the stroke down its length and lose it altogether around
-              the bottom corners. Out here it traces the same path at full
-              weight, and `pointer-events-none` keeps it off the pill. */}
-          <ArchOutline />
+              shave the stroke down its length, lose it altogether around the
+              lobes, and cut the echo off at the picture's edge — and the echo
+              runs outside the picture by design. */}
+          <ArchFrame />
         </div>
       </div>
     </section>
@@ -174,8 +187,13 @@ export function Hero({ darshan = null }) {
  * "Book Vrindavan Yatra", pinned to the darshan photo.
  *
  * The darshan is the one picture people come back to every morning, so it is
- * where a standing offer gets seen. Top right, opposite the date caption, so
- * the two never overlap and the panchang card at the bottom stays clear.
+ * where a standing offer gets seen. Right hand side, opposite the date
+ * caption, so the two never overlap and the panchang card at the bottom stays
+ * clear.
+ *
+ * It sits at a quarter of the way down rather than at the top because that is
+ * where the arch springs: above that line the opening narrows into the lobes,
+ * and a pill pinned to the corner would be cut in half by the clip.
  */
 function YatraPill() {
   const t = useTranslations("yatra_promo");
@@ -183,7 +201,7 @@ function YatraPill() {
   if (!YATRA_ENABLED) return null;
 
   const className =
-    "group absolute top-8 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-brand-gold py-1.5 pr-2.5 pl-3 text-xs font-semibold text-brand-ink shadow-[0_8px_20px_-6px_rgba(16,10,6,0.45)] ring-1 ring-white/40 transition-transform hover:scale-[1.04] active:scale-[0.97]";
+    "group absolute top-[25%] right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-brand-gold py-1.5 pr-2.5 pl-3 text-xs font-semibold text-brand-ink shadow-[0_8px_20px_-6px_rgba(16,10,6,0.45)] ring-1 ring-white/40 transition-transform hover:scale-[1.04] active:scale-[0.97]";
   const content = (
     <>
       <span className="relative flex size-2" aria-hidden="true">

@@ -374,43 +374,78 @@ export function Eyebrow({ children, className }) {
   );
 }
 
+
 /* --------------------------------------------------------------- cusped arch
 
    The mehrab the poster frames its whole scene inside, and the one piece of
    this set that is a statement rather than a whisper.
    `clipPathUnits="objectBoundingBox"` means the path is written in fractions
    of whatever it is clipping, so a single definition fits the hero photograph
-   at every breakpoint.
+   at every breakpoint with no measuring and no resize listener.
 
-   Five lobes, deepest at the sides and touching the top edge at the centre — a
-   shallow cut, 4.5% of the picture's height at the cusps. It was tempting to
-   take a deeper bite, but the photograph underneath is a group of people or
-   the morning darshan, and an arch deep enough to be unmistakable is also deep
-   enough to behead somebody standing at the edge of the frame.
+   Seven lobes, springing at 24% of the picture's height and touching the top
+   edge dead centre. An earlier version took a 4.5% bite, on the reasoning
+   that a deeper one would behead somebody standing at the edge of a group
+   photograph. That stays true at the *corners* — which is exactly why the cut
+   is deep at the sides and nothing at all in the middle, where the deity and
+   the people who matter in the frame actually stand.
 
-   The bottom corners are rounded inside the path itself, so the element needs
-   no `border-radius` of its own — two clips would otherwise intersect and
-   leave the corners looking chewed. 0.045 across against 0.036 down is the
-   same visual radius once the 4:5 box stretches the units. */
+   Drawn as a line and nothing else: one hairline round the whole opening, no
+   carving, no masonry, no shading. The photograph is the subject and the
+   frame is a rule around it. */
 export const ARCH_CLIP_ID = "iyf-cusped-arch";
 
-/* Five lobes. Cusps sit at x = 0, .2, .4, .6, .8, 1 and all dip to y = .045;
-   each lobe's peak rises to .022, .010 and 0 moving inwards, so the silhouette
-   lifts towards the middle the way a real mehrab does. A quadratic's apex is a
-   quarter of the way from its control point to the chord, which is why the
-   control y values read as negative: `2 * peak - cusp`. */
-const ARCH_D = [
-  "M0 .045",
-  "Q.1-.001.2.045",
-  "Q.3-.025.4.045",
-  "Q.5-.045.6.045",
-  "Q.7-.025.8.045",
-  "Q.9-.001 1 .045",
-  "L1 .964",
-  "Q1 1 .955 1",
-  "L.045 1",
-  "Q0 1 0 .964",
-  "Z",
+/* The curve, left springing to right springing.
+
+   Cusps and lobe peaks are both sampled off the same half-ellipse — centre
+   (.5, .24), radii (.5, .24) — the peaks on the ellipse itself and the cusps
+   on one shrunk by 14%. Sampling by angle rather than by x is what makes the
+   lobes near the sides narrow and upright and the one over the centre broad,
+   the way a real multifoil opens out as it climbs.
+
+   The two end lobes are the exception: their control points are pinned to
+   x = 0 and x = 1 instead of following the ellipse outwards, because out
+   there the ellipse's normal points sideways and a lobe drawn "outward" would
+   bulge past the opening and be shaved flat by the clip. Pinned, the arch
+   leaves the springing vertically — which is what masonry does anyway. */
+const ARCH_CURVE = [
+  "M0 .24",
+  "Q0 .178 .113 .15",
+  "Q.046 .066 .232 .079",
+  "Q.248-.011 .404 .039",
+  "Q.5-.039 .596 .039",
+  "Q.752-.011 .768 .079",
+  "Q.954 .066 .887 .15",
+  "Q1 .178 1 .24",
+].join(" ");
+
+/* The opening: the arch, then straight down the jambs to a pair of softened
+   bottom corners. 0.045 across against 0.036 down is the same visual radius
+   once the 4:5 box stretches the units. */
+const ARCH_D = `${ARCH_CURVE} L1 .964 Q1 1 .955 1 L.045 1 Q0 1 0 .964 Z`;
+
+/* The echo: the same arch again, a little outside the first.
+
+   Concentric rather than offset — same centre (.5, .24), radii grown from
+   (.5, .24) to (.54, .29) — because a curve nudged bodily upwards runs into
+   its own springing and crosses the line it is supposed to parallel. Grown
+   about the centre, the two stay a constant distance apart all the way round.
+
+   It is drawn outside the picture on three sides, which is the whole point of
+   it: a rule that leaves the frame is a drawing, and a rule that stops at the
+   frame is a border. The box it lives in is sized for that overhang, and the
+   two short tails at the springing stop the line ending in mid-air. */
+const ARCH_ECHO_D = [
+  "M-.04 .33",
+  "L-.04 .24",
+  "Q-.04 .165 .082 .132",
+  "Q.01 .03 .21 .045",
+  "Q.228-.063 .397-.003",
+  "Q.5-.097 .603-.003",
+  "Q.772-.063 .79 .045",
+  "Q.99 .03 .918 .132",
+  "Q1.04 .165 1.04 .24",
+  "L1.04 .33",
 ].join(" ");
 
 /** The clip path's definition. Render once, anywhere in the tree. */
@@ -427,31 +462,90 @@ export function ArchClipDef() {
 }
 
 /**
- * The gold hairline that traces the same arch, laid over the clipped element.
+ * The frame: a hairline round the opening, and a second, lighter one tracing
+ * it from just outside.
  *
- * `preserveAspectRatio="none"` stretches the 0–1 path to the box exactly as
- * the clip path does, so the two cannot drift apart; `vector-effect` is what
- * stops that same stretch from squashing the stroke to a thread at the top and
- * a rope down the sides.
+ * Nothing is filled. The corners the arch cuts away are left open, so what
+ * shows through them is the page and the hero's own glow rather than a patch
+ * of flat colour pretending to be masonry.
+ *
+ * The box is deliberately bigger than the picture — 110% wide, 106% tall, and
+ * pulled back up and left by the difference — because the echo runs outside
+ * the photograph on three sides and an `<svg>` clips to its own viewport. The
+ * viewBox's origin and size match those percentages exactly, so one unit is
+ * still one picture-width across and one picture-height down and the two
+ * arches cannot drift apart.
+ *
+ * `preserveAspectRatio="none"` stretches the path to the box the same way the
+ * clip path does; `vector-effect` is what stops that stretch from squashing
+ * the stroke to a thread at the top and a rope down the sides.
  */
-export function ArchOutline({ className }) {
+export function ArchFrame({ className }) {
   return (
     <svg
-      viewBox="0 0 1 1"
+      viewBox="-0.05 -0.06 1.10 1.06"
       preserveAspectRatio="none"
       className={cn(
-        "pointer-events-none absolute inset-0 size-full text-brand-gold/60",
+        "pointer-events-none absolute -top-[6%] -left-[5%] h-[106%] w-[110%] text-brand-gold-deep/70 dark:text-brand-gold/60",
         className
       )}
       aria-hidden="true"
     >
       <path
+        d={ARCH_ECHO_D}
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.5"
+        strokeWidth="1"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
         d={ARCH_D}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.5"
         vectorEffect="non-scaling-stroke"
       />
     </svg>
+  );
+}
+
+/* ---------------------------------------------------------------- curtains
+
+   Two plain panels across the opening, drawn apart a moment after the page
+   paints. The darshan is a curtain opening in a real temple — the pardah is
+   pulled at the start of arati and that is the moment everybody waits for —
+   so this is the one entrance animation on the site that is quoting
+   something rather than decorating something.
+
+   Flat pale saffron, and both halves of that are deliberate. The thing being
+   quoted is the *moment* the cloth parts, not the cloth, so folds and brocade
+   drawn in gradients are worse than no curtain at all; and a deep temple red
+   over the photograph at this size reads as a page that has failed to load
+   rather than as a page about to begin.
+
+   Pure CSS, and server-rendered on purpose. A JavaScript curtain would have
+   to render *open* on the server and slam shut on hydration, which is a flash
+   of the photograph followed by it being taken away: the opposite of the
+   effect. Rendered closed in the HTML and opened by a keyframe with `both`,
+   the first frame the browser paints is already the closed curtain, and it
+   opens whether or not any script ever runs.
+
+   Under `prefers-reduced-motion` the whole layer is removed rather than
+   snapped open — the alternative is a flat saffron rectangle sitting over the
+   deity forever if anything stops the animation from running. */
+export function Curtains() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+      aria-hidden="true"
+    >
+      {/* Both panels are spelled out rather than built from a `side` prop.
+          Tailwind reads the source as text, so `${side}-0` is a class that
+          never gets generated. */}
+      <div className="curtain curtain-left absolute inset-y-0 left-0" />
+      <div className="curtain curtain-right absolute inset-y-0 right-0" />
+    </div>
   );
 }

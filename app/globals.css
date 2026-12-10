@@ -88,6 +88,13 @@
   --brand-purple-dark: #2a1b4a;
   --brand-cream: #fbf4ea;
 
+  /* The curtain. Pale saffron rather than temple red: red at this size is a
+     wall, and a wall over the photograph for two seconds is a page that looks
+     broken before it looks ceremonial. Saffron is the same vow in a lighter
+     cloth, and it sits beside the gold the rest of the page is built from. */
+  --pardah: #f6c57f;
+
+
   /* WhatsApp's two published greens, kept apart by the job each can do.
      #25D366, the light green everyone recognises, measures 2.0:1 under white
      text — it stays for icons, hairlines and tinted panels, where contrast
@@ -181,6 +188,12 @@
   --well: #000000;
   --gold-ink: var(--brand-gold-light);
   --glow-gold: 22%;
+
+  /* A shade deeper in the dark theme — the same cloth, lit by lamps rather
+     than by daylight. Still light: a pale panel parting over a dark page is
+     the whole effect, and dimming it to match the background throws it away. */
+  --pardah: #e7b169;
+
   --glow-purple: 18%;
 
   --background: var(--brand-ink);
@@ -503,6 +516,65 @@
   .animate-glow-pulse,
   .animate-mandala {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The hero's curtains.
+
+   Two flat panels over the darshan photograph, drawn apart a beat after the
+   page paints — the pardah of a temple altar, which is pulled at the start of
+   arati and is the moment people are there for.
+
+   Flat colour on purpose. What is worth quoting here is the moment the cloth
+   parts, not the cloth: velvet drawn in repeating gradients reads as a
+   picture of a curtain, and it competes with the photograph it exists to
+   reveal. One flat saffron, a hairline down the seam, and nothing else.
+
+   Everything about these is CSS rather than JavaScript so that the closed
+   curtain is in the first painted frame rather than arriving at hydration,
+   and `both` holds that closed state through the delay instead of letting the
+   photograph flash before the animation starts.
+   ------------------------------------------------------------------------ */
+.curtain {
+  /* 1px over half so the two panels overlap rather than leaving a seam of
+     photograph between them at fractional widths. */
+  width: calc(50% + 1px);
+  background-color: var(--pardah);
+}
+
+/* The seam is an inset shadow rather than a border so it costs no width and
+   the two panels still tile to exactly the opening. White, not gold: gold on
+   saffron is a line nobody can see. */
+.curtain-left {
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.75);
+  animation: curtainOpenLeft 2.3s cubic-bezier(0.62, 0.02, 0.2, 1) 0.55s both;
+}
+
+.curtain-right {
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.75);
+  animation: curtainOpenRight 2.3s cubic-bezier(0.62, 0.02, 0.2, 1) 0.55s both;
+}
+
+/* 101% rather than 100%: the panel is a pixel wider than half, and the last
+   thing wanted at the end of this is a sliver of cloth left against the
+   edge. */
+@keyframes curtainOpenLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-101%, 0, 0); }
+}
+
+@keyframes curtainOpenRight {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(101%, 0, 0); }
+}
+
+/* Removed outright, not snapped open. `animation: none` would leave the
+   curtain closed over the deity for good the moment anything kept the
+   keyframe from running, and a decorative entrance is not worth that risk. */
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
   }
 }
 
