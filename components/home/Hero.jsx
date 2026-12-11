@@ -178,6 +178,35 @@ export function Hero({ darshan = null }) {
               runs outside the picture by design. */}
           <ArchFrame />
         </div>
+
+        {/* The one thing the phone layout was missing.
+            Everything else above `md:` is deliberately withheld on a phone —
+            the paragraph and the desktop button row are what make the hero
+            read as a web page rather than an app home, and the dock already
+            carries the navigation. But withholding the paragraph is a
+            judgement about reading; withholding every action is a dead end,
+            and the fold ended on a photograph with nothing to do under it.
+            So the copy stays behind `md:` and the actions come back, as a
+            full-width pair under the picture where a thumb already is.
+            `h-11` rather than the `lg` size's 36px: this is the one place on
+            the page where a button is the primary touch target, and 44px is
+            the floor for that. */}
+        <div className="flex gap-3 md:hidden">
+          <Button
+            animatedBorder
+            className="h-11 flex-1 rounded-full text-[15px]"
+            render={<Link href="/programs" />}
+          >
+            {t("cta_primary")}
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 flex-1 rounded-full text-[15px]"
+            render={<Link href="/about" />}
+          >
+            {t("about_cta")}
+          </Button>
+        </div>
       </div>
     </section>
   );

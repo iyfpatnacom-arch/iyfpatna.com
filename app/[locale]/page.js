@@ -1,6 +1,8 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
+import { Essentials } from "@/components/home/Essentials";
 import { Pillars } from "@/components/home/Pillars";
+import { Glimpses } from "@/components/home/Glimpses";
 import { WhatsappJoin } from "@/components/home/WhatsappJoin";
 import { YatraCallout } from "@/components/home/YatraCallout";
 import { ParentOrg } from "@/components/home/ParentOrg";
@@ -53,14 +55,24 @@ export default async function HomePage({ params }) {
 
   return (
     <>
+      {/* The order is one reading, not a stack of sections.
+          The hero says who this is; <Essentials> answers the four questions
+          a first-time visitor actually arrives with; <Pillars> says what
+          happens, with a way into each; <Glimpses> is the only proof on the
+          page the copy cannot supply itself. Then the two offers — the
+          WhatsApp group, which is the real low-friction join, and the yatra,
+          which is seasonal and ranked below it — then whose organisation
+          this is, then the close.
+
+          Two of the three lotus rules are gone, by the rule <SectionRule>
+          sets for itself: it divides bands of the same colour, and
+          <Essentials> and <Glimpses> are now tinted, so every boundary above
+          the parent-organisation section is already a change of surface. The
+          one that remains is the only place two plain bands still meet. */}
       <Hero darshan={darshan} />
-      <Reveal>
-        <SectionRule />
-      </Reveal>
+      <Essentials />
       <Pillars />
-      <Reveal>
-        <SectionRule />
-      </Reveal>
+      <Glimpses />
       <WhatsappJoin href={whatsappUrl} />
       <YatraCallout />
       <ParentOrg />

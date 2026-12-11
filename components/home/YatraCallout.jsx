@@ -33,7 +33,12 @@ export function YatraCallout() {
 
   return (
     <section className="border-b border-border/70 bg-muted/25">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+      {/* Tighter than the sections around it, and that is the point. This
+          band, the pill on the hero photograph and the promo modal are three
+          surfaces for one offer on one page; the two join offers above it are
+          the page's own. Shorter vertical rhythm ranks it without removing
+          it. */}
+      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
         <div className="flex flex-col gap-6 rounded-2xl border border-primary/25 bg-card p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <Eyebrow>{t("yatra_eyebrow")}</Eyebrow>
