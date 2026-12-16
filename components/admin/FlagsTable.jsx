@@ -48,13 +48,30 @@ export function FlagsTable({ flags }) {
         </TableHeader>
         <TableBody>
           {items.map((flag) => (
-            <TableRow key={flag.key}>
-              <TableCell className="font-mono text-xs text-foreground">
-                {flag.key}
+            <TableRow key={flag.key} className="align-top">
+              <TableCell className="text-xs text-foreground">
+                <span className="font-mono">{flag.key}</span>
                 {flag.temporary && (
                   <Badge variant="secondary" className="ml-2 text-[10px]">
                     temporary
                   </Badge>
+                )}
+                {/* Declared in the code but not yet in this database. The
+                    switch still works — the first flip writes the row. */}
+                {flag.pending && (
+                  <Badge variant="outline" className="ml-2 text-[10px]">
+                    not seeded
+                  </Badge>
+                )}
+                {/* The note from the flag catalog. A column of bare keys asks
+                    whoever is on the page to already know what
+                    `donations.nitya_test_tier` does, and the one person most
+                    likely to be looking at this screen is the one who does
+                    not. */}
+                {flag.meta?.note && (
+                  <p className="mt-1 max-w-md font-sans text-xs leading-relaxed whitespace-normal text-muted-foreground">
+                    {flag.meta.note}
+                  </p>
                 )}
               </TableCell>
               <TableCell className="text-muted-foreground">{flag.scope}</TableCell>

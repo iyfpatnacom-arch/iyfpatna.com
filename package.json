@@ -8,10 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node scripts/seed.mjs",
+    "seed:flags": "node scripts/seed-flags.mjs",
     "verify:digipin": "node scripts/verify-digipin.mjs",
     "verify:marathon": "node --import ./scripts/alias-register.mjs scripts/verify-marathon.mjs",
     "verify:donations": "node --import ./scripts/alias-register.mjs scripts/verify-donations.mjs",
-    "verify:gita": "node --import ./scripts/alias-register.mjs scripts/verify-gita.mjs"
+    "verify:gita": "node --import ./scripts/alias-register.mjs scripts/verify-gita.mjs",
+    "verify:nitya": "node --import ./scripts/alias-register.mjs scripts/verify-nitya.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

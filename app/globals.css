@@ -271,6 +271,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* Tailwind v4's Preflight sets `cursor: default` on buttons, following the
+     UA stylesheet rather than v3's `cursor: pointer`. The result on this site
+     was an arrow over every button — the header's Donate, every dialog's
+     Close, every accordion trigger — while plain links still showed a hand, so
+     the same action looked clickable or not depending on which element it
+     happened to be built from.
+
+     Restoring it here rather than in `buttonVariants` covers every control
+     this applies to, including the base-ui triggers that never pass through
+     our Button. `:not(:disabled)` leaves disabled controls alone, which is
+     also what `disabled:pointer-events-none` already implies. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   body {
     @apply bg-background text-foreground;
     /* Deliberately flat. The previous full-page gold/purple radial wash was
@@ -493,6 +509,22 @@
   to { transform: translateY(-50%) rotate(360deg); }
 }
 
+/* The seva medallions on the pledge cards. Deliberately tiny — 2px over five
+   and a half seconds — because the guideline against decorative infinite
+   animation is a guideline against motion that competes for attention, and
+   four cards that each twitch would be exactly that. At this amplitude it is
+   not something you watch; it is the reason the row of cards does not read as
+   printed. Cards stagger their phase via an inline `animation-delay`, so the
+   four never rise together. */
+@keyframes sevaSway {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2px, 0); }
+}
+
+.animate-seva-sway {
+  animation: sevaSway 5.5s ease-in-out infinite;
+}
+
 .animate-float-slow {
   animation: floatSlow 7s ease-in-out infinite;
 }
@@ -514,7 +546,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-glow-pulse,
-  .animate-mandala {
+  .animate-mandala,
+  .animate-seva-sway {
     animation: none;
   }
 }

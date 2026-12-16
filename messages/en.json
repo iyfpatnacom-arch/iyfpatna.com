@@ -1579,7 +1579,8 @@
         "tag": "Monthly",
         "name": "Nitya Seva",
         "body": "A fixed monthly contribution that sustains daily worship, prasadam and temple upkeep all year.",
-        "impact": "₹<b>{amount}</b> sustains <b>{units}</b> {units, plural, one {month} other {months}} of continuous seva"
+        "impact": "₹<b>{amount}</b> sustains <b>{units}</b> {units, plural, one {month} other {months}} of continuous seva",
+        "page_cta": "See monthly pledges"
       },
       "temple_seva": {
         "eyebrow": "Mandir seva",
@@ -1731,6 +1732,248 @@
       "volunteer_cta": "Join as a volunteer",
       "final_title": "One book can change the whole direction of a life",
       "final_body": "Srila Prabhupada said the books would do the work long after he was gone. Sponsor a stack of them this November."
+    },
+    "nitya": {
+      "eyebrow": "Nitya Seva",
+      "title": "Give a little every day, without remembering to",
+      "subtitle": "The deity is offered bhoga six times a day, the lamps are lit every evening, and prasadam goes out whether or not it was a good month for collections. Nitya Seva is a small monthly offering that lets the temple count on that — set it up once, and your seva continues on its own.",
+      "badge_monthly": "Charged once a month",
+      "badge_cancel": "Stop any time",
+      "cta": "Pledge ₹{amount} a day",
+      "cta_secondary": "See the pledges",
+      "cta_one_time": "Give once instead",
+      "per_day": "a day",
+      "tier_featured": "Most chosen",
+      "tier_monthly": "₹{amount} a month",
+      "tier_cta": "Choose this",
+      "tier_yearly": "₹{amount} over a year",
+      "tiers": {
+        "d11": {
+          "name": "Deep Seva",
+          "note": "Oil and wicks for the lamps offered at the deity's feet every evening of the month."
+        },
+        "d21": {
+          "name": "Prasadam Seva",
+          "note": "A plate of sanctified food for a student or a visitor, every single day of the month."
+        },
+        "d51": {
+          "name": "Bhoga Seva",
+          "note": "Towards the fruit, milk and grains offered to Sri Sri Radha Banke Bihari each day."
+        },
+        "d108": {
+          "name": "Nitya Sevak",
+          "note": "A full share in the daily worship, the kitchen and the upkeep of the temple, all year."
+        }
+      },
+      "assurances": {
+        "stop": {
+          "title": "Stop whenever you like",
+          "body": "One button on your pledge page ends it immediately. No reason, no phone call, and nothing is collected after."
+        },
+        "receipt": {
+          "title": "An 80G receipt every month",
+          "body": "Each month's offering is receipted separately and emailed to you as a PDF, exactly like a one-time donation."
+        },
+        "schedule": {
+          "title": "You always know the date",
+          "body": "Your bank asks you once. After that the same amount is collected on the same date each month, and your pledge page shows the next one."
+        }
+      },
+      "tiers_title": "Choose what you can give a day",
+      "tiers_subtitle": "Each pledge is collected once a month as {days} days together — so ₹11 a day leaves your account as ₹330, once. Nothing else is taken.",
+      "tiers_custom": "Something else in mind? <give>Pledge your own amount</give> — anything from ₹100 a month.",
+      "what_title": "What a monthly offering holds up",
+      "what_points": [
+        "Bhoga offered to Sri Sri Radha Banke Bihari six times a day, every day of the year.",
+        "Ghee, oil and wicks for the lamps of the morning and evening aratis.",
+        "Prasadam distributed free to students, visitors and anyone who comes hungry.",
+        "The Bhagavad-gita classes, kirtans and youth programmes the forum runs each week.",
+        "Electricity, water and the quiet repairs a temple needs and nobody donates towards.",
+        "Festivals — Janmashtami, Kartik, Gita Jayanti — which are paid for months in advance."
+      ],
+      "how_title": "How it works",
+      "how_steps": [
+        {
+          "title": "Pick an amount",
+          "body": "A daily figure from the list, or your own. You will see exactly what it comes to each month and each year."
+        },
+        {
+          "title": "Approve it once",
+          "body": "Your bank or UPI app asks you to approve a monthly instruction. This happens on Razorpay, never on this site."
+        },
+        {
+          "title": "It continues on its own",
+          "body": "The same amount is collected on the same date each month. You need do nothing further."
+        },
+        {
+          "title": "A receipt each month",
+          "body": "Every collection is emailed to you with its own 80G receipt, and Form 10BE follows at the end of the year."
+        }
+      ],
+      "faq_title": "Questions people ask",
+      "faq": [
+        {
+          "q": "Can I stop this later?",
+          "a": "Yes, at any time, from the pledge page linked in your confirmation email. It ends immediately — nothing further is collected, and you are not asked why. The months already given are not refunded, as they have already been offered."
+        },
+        {
+          "q": "How is the money actually taken?",
+          "a": "Through a standing instruction you approve once with your bank — UPI AutoPay, or an e-mandate on a card or net banking. It is set up and collected by Razorpay. Your card number, UPI PIN and bank details never reach this website."
+        },
+        {
+          "q": "Do I get an 80G receipt?",
+          "a": "One for every month that is collected, emailed as a PDF the same day. The donation is received by ISKCON Patna, the registered trust, and the receipt carries its 80G registration — exactly as a one-time donation does."
+        },
+        {
+          "q": "Can I change the amount?",
+          "a": "Not on an existing pledge — the amount is fixed in the instruction your bank approved. To give a different amount, stop the current pledge and start a new one, which takes a minute. The donation desk can help if you would rather do it on the phone."
+        },
+        {
+          "q": "What if a payment fails?",
+          "a": "Razorpay retries it for a few days. If it still cannot be collected, the pledge is marked as needing attention and we email you — nothing is collected twice, and a failed month is simply a month not given."
+        },
+        {
+          "q": "Who receives the money?",
+          "a": "ISKCON Patna, the registered trust that runs the temple. IYF Patna is its youth wing and has no bank account of its own. Everything about the trust, its registration and its policies is on the main donate page."
+        }
+      ],
+      "help_title": "Rather set it up on the phone?",
+      "help_body": "The donation desk can take a pledge by phone, answer anything about the mandate, or stop one for you. Call during temple hours.",
+      "final_title": "₹11 a day is a cup of tea. Given here, it burns a lamp every evening for a month.",
+      "final_body": "Set it up once. The seva continues whether or not you remember it — which is rather the point of calling it nitya.",
+      "form": {
+        "title": "Set up your monthly seva",
+        "description": "Your bank will ask you to approve this once. You can stop it at any time.",
+        "amount": "How much a day?",
+        "chip_per_day": "₹{amount} a day",
+        "amount_other": "Other",
+        "amount_other_label": "Monthly amount in rupees",
+        "per_month": "/ month",
+        "amount_hint": "Any amount from ₹{min} to ₹{max} a month. For a larger standing order, please call the donation desk.",
+        "about": "about {amount}",
+        "summary_per_day": "A day",
+        "summary_per_month": "Each month",
+        "summary_per_year": "Over a year",
+        "name": "Full name",
+        "phone": "Mobile number",
+        "email": "Email",
+        "address": "Postal address",
+        "address_hint": "House or flat, street, locality, city, state and PIN code — as you would write it on an envelope. This is what prints on every 80G receipt this pledge produces.",
+        "pan": "PAN",
+        "pan_hint": "Needed only to issue your Form 10BE. Asked once here, used on every month's receipt.",
+        "optional": "optional",
+        "mandate_title": "What you are approving",
+        "mandate_points": [
+          "₹{amount} is collected from you once a month, on the same date, starting from the date your bank confirms.",
+          "You can stop it at any time from your pledge page — immediately, with no reason needed.",
+          "An 80G receipt is emailed to you for every month that is collected."
+        ],
+        "submit": "Pledge {amount} a month",
+        "submitting": "Saving your pledge…",
+        "redirecting": "Opening your bank…",
+        "secure": "The mandate is set up on Razorpay's secure checkout. Your card, UPI ID and bank details never reach this website.",
+        "schedule_note": "Your bank asks you once. The same amount is then collected on the same date each month.",
+        "receipt_note": "Each month's 80G receipt is emailed to you as a PDF.",
+        "terms": "By pledging you accept our <terms>terms</terms>, <refund>refund policy</refund> and <privacy>privacy policy</privacy>.",
+        "errors": {
+          "amount": "Please choose or enter a valid monthly amount.",
+          "rate_limited": "Too many attempts. Please try again in a few minutes.",
+          "invalid": "Please check the details you have entered.",
+          "closed": "Monthly seva is paused just now. Please call the donation desk — the number is on this page.",
+          "payment_unavailable": "Monthly pledges are unavailable at the moment. Please try again shortly, or give once instead.",
+          "not_simulated": "Monthly pledges need a live payment gateway and cannot be tried on this machine. A one-time donation can.",
+          "network": "Could not reach the server. Please check your connection and try again.",
+          "generic": "Something went wrong. Please try again, or call the donation desk."
+        },
+        "field_errors": {
+          "name": "Please write your full name.",
+          "phone": "Write a 10-digit Indian mobile number.",
+          "email": "Write a valid email address — every receipt goes there.",
+          "address": "Please write your full postal address.",
+          "address_pincode": "Please include the 6-digit PIN code in the address.",
+          "pan": "A PAN looks like this — ABCDE1234F. Leave it blank if you would rather not give it."
+        }
+      },
+      "manage": {
+        "stop": "Stop this pledge",
+        "stopping": "Stopping…",
+        "resuming": "Opening your bank…",
+        "stopped_toast": "Your pledge has been stopped. Nothing further will be collected.",
+        "confirm_title": "Stop your monthly seva?",
+        "confirm_body": "Nothing will be collected after this. The months you have already given stay as they are, with their receipts. You can start again any time.",
+        "confirm_stop": "Yes, stop it",
+        "confirm_keep": "Keep giving",
+        "errors": {
+          "rate_limited": "Too many attempts. Please try again in a few minutes.",
+          "not_found": "This pledge could not be found.",
+          "payment_unavailable": "We cannot reach the payment gateway just now. Please try again shortly, or call the donation desk.",
+          "cancel_failed": "The pledge could not be stopped automatically. Please call the donation desk and it will be stopped for you.",
+          "network": "Could not reach the server. Please check your connection and try again.",
+          "generic": "Something went wrong. Please try again, or call the donation desk."
+        }
+      },
+      "pledge": {
+        "order_id": "Pledge number",
+        "per_day": "A day",
+        "per_month": "Each month",
+        "about": "about {amount}",
+        "started": "Set up on",
+        "next_charge": "Next collection",
+        "collected": "Given so far",
+        "collected_value": "{total} over {months, plural, one {# month} other {# months}}",
+        "last_charge": "Last collected",
+        "stopped_on": "Stopped on",
+        "pending": {
+          "title": "Almost there, {name}",
+          "body": "Your pledge is saved, but your bank has not approved the monthly instruction yet. Nothing has been collected."
+        },
+        "pending_giving": {
+          "title": "Almost there, {name}",
+          "body": "Your pledge is saved and your bank has not confirmed the instruction yet, though {total} has already reached the temple."
+        },
+        "active": {
+          "title": "Your nitya seva has begun",
+          "body": "Your bank has approved the monthly instruction of {amount}. Nothing has been collected yet — the first offering goes through on the date below."
+        },
+        "active_giving": {
+          "title": "Thank you, {name}",
+          "body": "{total} has reached the temple over {months, plural, one {# month} other {# months}}, and your seva continues each month on its own."
+        },
+        "halted": {
+          "title": "Your pledge needs attention",
+          "body": "Your bank could not complete the monthly instruction, so nothing is being collected just now."
+        },
+        "halted_giving": {
+          "title": "Your pledge needs attention",
+          "body": "{total} reached the temple over {months, plural, one {# month} other {# months}}, but the most recent collection could not be completed."
+        },
+        "cancelled": {
+          "title": "Your pledge has been stopped",
+          "body": "Nothing further will be collected. You are welcome to start again whenever you like."
+        },
+        "cancelled_giving": {
+          "title": "Your pledge has been stopped",
+          "body": "{total} reached the temple over {months, plural, one {# month} other {# months}}. Nothing further will be collected — thank you for the months you gave."
+        },
+        "completed": {
+          "title": "Your pledge has run its course",
+          "body": "The monthly instruction has reached its end. You are welcome to begin a new one."
+        },
+        "completed_giving": {
+          "title": "Your pledge has run its course",
+          "body": "{total} reached the temple over {months, plural, one {# month} other {# months}}. The instruction has reached its end — you are welcome to begin a new one."
+        },
+        "resume_cta": "Approve the monthly instruction",
+        "resume_note": "This reopens the same instruction — it does not create a second one, and you cannot be charged twice.",
+        "halted_title": "The collection could not be completed",
+        "halted_body": "This usually means the mandate was withdrawn at the bank, or the account could not be debited. Nothing is being collected. Start a new pledge below, or call the donation desk and we will sort it out.",
+        "receipt_title": "Your 80G receipt",
+        "receipt_body": "Each month is receipted separately. The most recent one is below; every receipt is also emailed to you when the money is collected.",
+        "receipt_cta": "Download receipt {orderId}",
+        "restart_cta": "Start a new monthly pledge",
+        "one_time_cta": "Make a one-time offering",
+        "keep_link": "Keep this link — it is how you check or stop this pledge later. It is also in the email {org} sent you."
+      }
     }
   },
   "donation": {

@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
+  ArrowRight,
   BookOpen,
   CalendarDays,
   Flower2,
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 import { IkImage } from "@/components/media/IkImage";
 import { DonateButton } from "@/components/donate/DonateProvider";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,6 +57,13 @@ const ICONS = {
  * `dateLabel` is passed in already formatted and already filtered: the page
  * decides whether a dated festival is still ahead of us, so this component
  * never has to reason about "now" and cannot go stale in a cached render.
+ *
+ * A seva carrying a `page` is the one shape that breaks the pattern: it shows
+ * no amount chips and no impact line, and its button is a link out. Nitya seva
+ * is the case — a monthly standing order is set up rather than paid, so the
+ * amounts, the mandate and the promise about stopping all live on a page of
+ * their own, and a card that offered chips here would be selling a single
+ * payment under the word "Monthly".
  */
 export function SevaCard({ seva, dateLabel }) {
   const t = useTranslations("donate");
@@ -133,6 +143,7 @@ export function SevaCard({ seva, dateLabel }) {
       {/* Impact. `aria-live` because the sentence rewrites itself under the
           chips — without it a screen-reader user changes the amount and hears
           nothing change. */}
+      {!seva.page && (
       <p
         aria-live="polite"
         className="mt-4 rounded-xl bg-muted/40 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground"
@@ -147,10 +158,13 @@ export function SevaCard({ seva, dateLabel }) {
           ),
         })}
       </p>
+      )}
 
       {/* Amounts. Exclusive toggles rather than a radiogroup: `aria-pressed`
           carries the state without also promising arrow-key roving, which a
           radiogroup would and this row does not implement. */}
+      {!seva.page && (
+      <>
       <p
         id={labelId}
         className="mt-5 text-[11px] font-semibold tracking-wider text-foreground/70 uppercase"
@@ -182,13 +196,27 @@ export function SevaCard({ seva, dateLabel }) {
           );
         })}
       </div>
+      </>
+      )}
 
       {/* `mt-auto` keeps the buttons on one line across a row of cards whose
           descriptions differ in length. */}
       <div className="mt-auto pt-5">
-        <DonateButton sevaSlug={seva.slug} amount={amount} className="w-full">
-          {t("seva_cta", { amount })}
-        </DonateButton>
+        {seva.page ? (
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full rounded-full"
+            render={<Link href={seva.page} />}
+          >
+            {t(`seva.${seva.key}.page_cta`)}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        ) : (
+          <DonateButton sevaSlug={seva.slug} amount={amount} className="w-full">
+            {t("seva_cta", { amount })}
+          </DonateButton>
+        )}
       </div>
     </article>
   );

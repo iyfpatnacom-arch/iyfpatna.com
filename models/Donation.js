@@ -66,6 +66,40 @@ const DonationSchema = new mongoose.Schema(
 
     payment: { type: paymentSchema(), default: () => ({}) },
 
+    /**
+     * Set only when this donation was produced by a monthly mandate.
+     *
+     * A nitya seva pledge does not make a different kind of donation — it
+     * makes an ordinary one, every month, which is the whole reason those
+     * charges are written into this collection rather than into an array on
+     * the pledge (see `models/NityaPledge.js`). The temple's totals, the
+     * per-seva report, `/api/receipt` and Form 10BE therefore counted
+     * recurring money correctly from the day the feature shipped, without
+     * being told it exists.
+     *
+     * What this block adds is only the trail back: which mandate produced the
+     * row, and which month of it this was. Absent on every one-time gift, so
+     * `{ "recurring.pledgeOrderId": { $exists: true } }` is how a report
+     * separates standing orders from single offerings when it wants to.
+     */
+    recurring: {
+      /** The `NS` order ID of the pledge behind it. */
+      pledgeOrderId: { type: String, default: null, index: true },
+      subscriptionId: { type: String, default: null },
+      /** Which charge this was: 1 for the first month, 2 for the second. */
+      cycle: { type: Number, default: null },
+      /**
+       * Raised by a ₹1 test pledge rather than by a donor.
+       *
+       * Carried down from `NityaPledge.test` so a test charge is still
+       * recognisable here, where the money is counted. These rows are real
+       * — Razorpay really collected ₹1 and this really has an 80G receipt
+       * — so nothing hides them automatically; `{ "recurring.test": true }`
+       * is how to find and delete them after a test run.
+       */
+      test: { type: Boolean, default: false },
+    },
+
     notifications: {
       emailSent: { type: Boolean, default: false },
       attempts: { type: [mongoose.Schema.Types.Mixed], default: [] },
