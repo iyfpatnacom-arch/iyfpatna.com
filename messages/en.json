@@ -1746,7 +1746,6 @@
       "tier_featured": "Most chosen",
       "tier_monthly": "₹{amount} a month",
       "tier_cta": "Choose this",
-      "tier_yearly": "₹{amount} over a year",
       "tiers": {
         "d11": {
           "name": "Deep Seva",
@@ -1859,7 +1858,6 @@
         "about": "about {amount}",
         "summary_per_day": "A day",
         "summary_per_month": "Each month",
-        "summary_per_year": "Over a year",
         "name": "Full name",
         "phone": "Mobile number",
         "email": "Email",

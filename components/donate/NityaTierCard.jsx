@@ -3,7 +3,6 @@ import { Flame, HandPlatter, HeartHandshake, Star, Wheat } from "lucide-react";
 import { PledgeButton } from "@/components/donate/NityaProvider";
 import { Blossom, Leaf, Lotus } from "@/components/site/Ornaments";
 import { Reveal } from "@/components/site/OrnamentMotion";
-import { yearlyFor } from "@/lib/donations/nitya";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,9 +36,11 @@ const TIER_ICONS = {
  * collects on. Leading with ₹1,530 would describe the bank's convenience;
  * leading with ₹51 a day describes the thing being funded.
  *
- * Both figures are on the card regardless, and so is the yearly total, because
- * the honest version of "₹11 a day" has to show what it actually adds up to.
- * Anything else is the trick where a gym membership costs "less than a coffee".
+ * Both figures are on the card regardless, because the honest version of
+ * "₹11 a day" has to show what the bank will actually take. The yearly total
+ * used to sit under the button too, on the same reasoning, and it was dropped:
+ * a four-figure number is the one thing on the card a donor reads as the price,
+ * and they leave before reading that it is twelve charges, not one.
  *
  * ── On giving three of these four no colour at all ──
  *
@@ -224,9 +225,6 @@ export async function NityaTierCard({ tier, index = 0 }) {
             >
               {t("tier_cta")}
             </PledgeButton>
-            <p className="mt-2.5 text-center text-xs text-muted-foreground/80 tabular-nums">
-              {t("tier_yearly", { amount: format.number(yearlyFor(tier.amount)) })}
-            </p>
           </div>
         </div>
       </article>

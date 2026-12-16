@@ -1746,7 +1746,6 @@
       "tier_featured": "सर्वाधिक चुना गया",
       "tier_monthly": "₹{amount} मासिक",
       "tier_cta": "यही चुनें",
-      "tier_yearly": "वर्ष भर में ₹{amount}",
       "tiers": {
         "d11": {
           "name": "दीप सेवा",
@@ -1859,7 +1858,6 @@
         "about": "लगभग {amount}",
         "summary_per_day": "प्रतिदिन",
         "summary_per_month": "हर माह",
-        "summary_per_year": "वर्ष भर में",
         "name": "पूरा नाम",
         "phone": "मोबाइल नंबर",
         "email": "ईमेल",

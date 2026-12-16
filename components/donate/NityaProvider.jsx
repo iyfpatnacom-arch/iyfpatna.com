@@ -47,7 +47,6 @@ import {
   monthlyForPerDay,
   perDayFor,
   tierFor,
-  yearlyFor,
 } from "@/lib/donations/nitya";
 import { META_CURRENCY, trackMeta } from "@/lib/analytics/meta";
 import { startSubscription } from "@/lib/payments/subscribe";
@@ -709,22 +708,21 @@ function PledgeDialog({ session, open, onClose }) {
                 </>
               )}
 
-              {/* The running total, always visible. Three figures because a
-                  standing order is three different questions — what it costs a
-                  day, what leaves the account, and what it comes to in a year —
-                  and a donor who is only shown one of them will do the other two
-                  in their head and get them wrong. */}
+              {/* The running total, always visible. Two figures, not three:
+                  what the seva costs a day, and what the bank will actually
+                  take. The yearly total was here as well, on the reasoning that
+                  a donor shown only one figure works out the others badly — but
+                  it is the largest number in the form and reads as the price, so
+                  it cost more pledges at this step than it ever clarified. What
+                  a donor is actually committing to is in the terms below, which
+                  say the charge recurs monthly until they stop it. */}
               {isValidPledge(amount) && (
-                <dl className="mt-1 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-border text-center">
+                <dl className="mt-1 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border text-center">
                   <Figure
                     label={t("summary_per_day")}
                     value={isExactPerDay(amount) ? perDayLabel : t("about", { amount: perDayLabel })}
                   />
                   <Figure label={t("summary_per_month")} value={monthlyLabel} emphasis />
-                  <Figure
-                    label={t("summary_per_year")}
-                    value={`₹${format.number(yearlyFor(amount))}`}
-                  />
                 </dl>
               )}
             </div>
