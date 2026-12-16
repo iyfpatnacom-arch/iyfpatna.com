@@ -177,7 +177,11 @@ export async function NityaTierCard({ tier, index = 0 }) {
               gets one step more on the scale and nothing else — size is the
               cheapest emphasis there is and the only one that survives being
               printed in greyscale. */}
-          <p className="mt-5 flex items-baseline gap-1.5">
+          {/* No gap: the figure and its unit are one token now — "₹51/day",
+              not "₹51   a day". A slash is how a rate is written on a price
+              list and it survives being read at a glance across four cards,
+              which three words in a row do not. */}
+          <p className="mt-5 flex items-baseline">
             <span
               className={cn(
                 "font-semibold tracking-tight tabular-nums",
@@ -186,7 +190,7 @@ export async function NityaTierCard({ tier, index = 0 }) {
             >
               ₹{format.number(tier.perDay)}
             </span>
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-base font-medium text-muted-foreground">
               {t("per_day")}
             </span>
           </p>

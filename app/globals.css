@@ -525,6 +525,20 @@
   animation: sevaSway 5.5s ease-in-out infinite;
 }
 
+/* The same four-minute turn as `.animate-mandala`, without the `translateY`
+   that keyframe carries for the one element it was written around. A mandala
+   positioned by its own corners rather than centred on an edge needs the
+   rotation and nothing else — sharing the other keyframe would shift it half
+   its own height on the first frame. */
+@keyframes turnSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-turn-slow {
+  animation: turnSlow 240s linear infinite;
+}
+
 .animate-float-slow {
   animation: floatSlow 7s ease-in-out infinite;
 }
@@ -547,7 +561,8 @@
   .animate-float-slow,
   .animate-glow-pulse,
   .animate-mandala,
-  .animate-seva-sway {
+  .animate-seva-sway,
+  .animate-turn-slow {
     animation: none;
   }
 }
