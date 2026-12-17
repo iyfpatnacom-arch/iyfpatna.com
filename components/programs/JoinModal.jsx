@@ -50,7 +50,7 @@ export function JoinModal({ open, onOpenChange, item, itemType, clerkConfigured 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           itemType,
-          itemId: item._id,
+          itemIds: [item._id],
           locale,
           ...values,
         }),

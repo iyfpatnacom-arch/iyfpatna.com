@@ -5,6 +5,7 @@ import {
   BookOpen,
   Flag,
   HandCoins,
+  GraduationCap,
   ImageUp,
   LineChart,
   Link2,
@@ -86,11 +87,16 @@ const TONES = {
     tile: "bg-rose-500/12 text-rose-700 dark:text-rose-300",
     hover: "group-hover:border-rose-500/45",
   },
+  amber: {
+    tile: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+    hover: "group-hover:border-amber-500/45",
+  },
 };
 
 const SECTIONS = [
   { key: "donations", href: "/admin/donations", Icon: HandCoins, tone: "emerald" },
   { key: "registrations", href: "/admin/registrations", Icon: Users, tone: "sky" },
+  { key: "free_courses", href: "/admin/course-registrations", Icon: GraduationCap, tone: "amber" },
   { key: "marathon", href: "/admin/gita-marathon", Icon: BookOpen, tone: "violet" },
   { key: "coupons", href: "/admin/coupons", Icon: TicketPercent, tone: "orange" },
   { key: "darshan", href: "/admin/darshan", Icon: ImageUp, tone: "pink" },

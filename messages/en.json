@@ -130,7 +130,16 @@
     "title": "Go deeper, at your own pace",
     "subtitle": "Structured study tracks through scripture, philosophy and practice.",
     "join_button": "Join",
-    "empty": "New courses are being scheduled — check back soon."
+    "empty": "New courses are being scheduled — check back soon.",
+    "closed_button": "Registrations closed",
+    "register_cta": "Register for a course",
+    "form_title": "Course registration",
+    "form_description": "Every course is free. Pick the ones you want and we will be in touch with the dates.",
+    "form_courses": "Which courses?",
+    "form_courses_placeholder": "Select one or more",
+    "form_courses_count": "{count, plural, one {# course} other {# courses}} selected",
+    "form_courses_required": "Please pick at least one course.",
+    "form_close": "Close"
   },
   "course_page": {
     "back": "All courses",
@@ -1252,7 +1261,15 @@
     "nav_gita_dashboard_hint": "Registrations day by day, by event, who is registering and who sent them.",
     "nav_gita_scan": "Attendance scanner",
     "nav_gita_scan_hint": "Point a phone at each pass QR and mark the holder present at the door.",
-    "nav_everything_else": "Everything else"
+    "nav_everything_else": "Everything else",
+    "nav_free_courses": "Course sign-ups (free)",
+    "nav_free_courses_hint": "Everyone who filled in the form on the courses page — search by name or phone and export CSV.",
+    "creg_title": "Course sign-ups",
+    "creg_subtitle": "Registrations from the free form on the courses page — one row per person per course.",
+    "creg_search_placeholder": "Name, phone or email",
+    "creg_filter_course": "Course",
+    "creg_col_course": "Course",
+    "creg_people": "{count} people"
   },
   "auth": {
     "sign_in": "Sign in",

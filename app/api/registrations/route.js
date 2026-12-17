@@ -10,7 +10,12 @@ import { sendJoinNotification } from "@/lib/notifications/index.js";
 
 const bodySchema = z.object({
   itemType: z.enum(["program", "course"]),
-  itemId: z.string().min(1),
+  /* One id for a program, up to a dozen for the course form, which registers
+     a person for everything they ticked. Matched as a hex ObjectId rather than
+     any string: the card grid falls back to hard-coded courses when the
+     database is empty, and those carry ids like "fallback-gita-mastery" that
+     would otherwise reach Mongo as a cast error and come back a 500. */
+  itemIds: z.array(z.string().regex(/^[a-f\d]{24}$/i)).min(1).max(12),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email(),
   phone: z.string().trim().min(6).max(20),
@@ -39,34 +44,42 @@ export async function POST(request) {
 
   await dbConnect();
   const Model = data.itemType === "course" ? Course : Program;
-  const item = await Model.findById(data.itemId).lean();
-  if (!item) {
+  const items = await Model.find({ _id: { $in: data.itemIds } }).lean();
+  if (items.length === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   const { userId } = await getOptionalAuth();
 
-  const registration = await Registration.create({
-    itemType: data.itemType,
-    itemId: item._id,
-    itemModel: data.itemType === "course" ? "Course" : "Program",
-    itemTitle: item.title,
-    clerkId: userId ?? undefined,
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    note: data.note,
-  });
+  /* One row per item, each with its own confirmation. Kept as separate rows
+     rather than a list on one, because every reader downstream — the door,
+     the register, the CSV — asks "who is coming to this course?" and a row
+     per course is that question already answered. */
+  const ids = [];
+  for (const item of items) {
+    const registration = await Registration.create({
+      itemType: data.itemType,
+      itemId: item._id,
+      itemModel: data.itemType === "course" ? "Course" : "Program",
+      itemTitle: item.title,
+      clerkId: userId ?? undefined,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      note: data.note,
+    });
+    ids.push(registration._id.toString());
 
-  await sendJoinNotification({
-    registrationId: registration._id,
-    itemType: data.itemType,
-    item,
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    locale: data.locale,
-  });
+    await sendJoinNotification({
+      registrationId: registration._id,
+      itemType: data.itemType,
+      item,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      locale: data.locale,
+    });
+  }
 
-  return NextResponse.json({ ok: true, id: registration._id.toString() });
+  return NextResponse.json({ ok: true, ids });
 }
