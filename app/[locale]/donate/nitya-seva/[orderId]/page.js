@@ -21,14 +21,18 @@ import { ORG } from "@/lib/site-config";
 import { gatewayConfig } from "@/lib/payments/gateways";
 import { buildSubscriptionCheckout } from "@/lib/payments/subscriptions";
 import {
+  absoluteUrl,
   orderToken,
   pledgeStatusPath,
   receiptPath,
   verifyOrderToken,
 } from "@/lib/payments/order-link";
+import { receiptFilename } from "@/lib/payments/pdf";
+import { ReceiptDownload } from "@/components/payments/ReceiptDownload";
 import { Panel } from "@/components/site/Panel";
 import {
   NityaCancelButton,
+  NityaCopyLink,
   NityaResumeButton,
 } from "@/components/donate/NityaManage";
 
@@ -284,6 +288,11 @@ export default async function NityaPledgePage({ params, searchParams }) {
         </div>
       )}
 
+      {/* ------------------------------------------------------ this link */}
+      <div className="mt-6">
+        <NityaCopyLink url={absoluteUrl(statusUrl)} />
+      </div>
+
       {/* ------------------------------------------------------- receipt */}
       {latestReceipt && (
         <div className="mt-6 rounded-2xl border border-border bg-card p-5">
@@ -294,12 +303,20 @@ export default async function NityaPledgePage({ params, searchParams }) {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {t("receipt_body")}
           </p>
-          <a
-            href={latestReceipt}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
-          >
-            {t("receipt_cta", { orderId: latestDonation })}
-          </a>
+          {/* Auto-taken on arrival, as a one-time donation's receipt is, so the
+              two kinds of gift behave the same way; `ReceiptDownload` keys the
+              once-per-session guard on the filename, so a donor reopening their
+              pledge next month gets that month's receipt and not this one
+              again. */}
+          <div className="mt-3">
+            <ReceiptDownload
+              url={latestReceipt}
+              filename={receiptFilename({ orderId: latestDonation })}
+              auto
+              label={t("receipt_cta", { orderId: latestDonation })}
+              autoNote={t("receipt_auto")}
+            />
+          </div>
         </div>
       )}
 

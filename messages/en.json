@@ -1917,6 +1917,11 @@
       },
       "manage": {
         "stop": "Stop this pledge",
+        "link_title": "Your pledge link",
+        "link_body": "This link opens this pledge — it is how you check it, or stop it, later. Copy it and keep it somewhere safe.",
+        "link_copy": "Copy link",
+        "link_copied": "Link copied",
+        "link_copy_failed": "Could not copy. Please select the link above and copy it by hand.",
         "stopping": "Stopping…",
         "resuming": "Opening your bank…",
         "stopped_toast": "Your pledge has been stopped. Nothing further will be collected.",
@@ -1991,6 +1996,7 @@
         "receipt_title": "Your 80G receipt",
         "receipt_body": "Each month is receipted separately. The most recent one is below; every receipt is also emailed to you when the money is collected.",
         "receipt_cta": "Download receipt {orderId}",
+        "receipt_auto": "Your receipt has been downloaded. Tap the button above if you need it again.",
         "restart_cta": "Start a new monthly pledge",
         "one_time_cta": "Make a one-time offering",
         "keep_link": "Keep this link — it is how you check or stop this pledge later. It is also in the email {org} sent you."

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LoaderCircle, OctagonX } from "lucide-react";
+import { Check, Copy, LoaderCircle, OctagonX } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/site/Modal";
 import { Button } from "@/components/ui/button";
@@ -171,5 +171,62 @@ export function NityaResumeButton({ checkout, statusUrl, label }) {
         label
       )}
     </Button>
+  );
+}
+
+/**
+ * Copying the pledge's own link.
+ *
+ * The signed link *is* the donor's access to this pledge — it is what stops or
+ * resumes the standing instruction, and most donors have no account to reach
+ * it any other way. It is already in the welcome email, but a donor who paid
+ * from a phone and never opens that inbox has, until now, no way to keep it
+ * except retyping a token from the address bar.
+ *
+ * The URL is shown as well as copied: a clipboard write can be refused (an
+ * insecure origin, a locked-down in-app browser), and a link on screen can
+ * still be long-pressed.
+ */
+export function NityaCopyLink({ url }) {
+  const t = useTranslations("donate.nitya.manage");
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success(t("link_copied"));
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error(t("link_copy_failed"));
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+        <Copy className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        {t("link_title")}
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        {t("link_body")}
+      </p>
+      <p className="mt-3 truncate rounded-lg bg-muted/60 px-3 py-2 font-mono text-xs text-muted-foreground">
+        {url}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={copy}
+        className="mt-3 h-11 w-full rounded-full"
+      >
+        {copied ? (
+          <Check className="size-4" aria-hidden="true" />
+        ) : (
+          <Copy className="size-4" aria-hidden="true" />
+        )}
+        {copied ? t("link_copied") : t("link_copy")}
+      </Button>
+    </div>
   );
 }

@@ -29,6 +29,8 @@
  *
  * Run with `npm run verify:nitya`.
  */
+import zlib from "node:zlib";
+
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
@@ -54,6 +56,7 @@ import {
   subscriptionUpdate,
 } from "../lib/payments/subscriptions.js";
 import { applySubscription, recordCharge } from "../lib/donations/nitya-settle.js";
+import { buildDonationReceipt } from "../lib/donations/receipt.js";
 
 let failures = 0;
 
@@ -65,6 +68,51 @@ function check(name, actual, expected) {
       ok ? "" : `\n         expected ${expected}\n         actual   ${actual}`
     }`,
   );
+}
+
+/**
+ * The strings a pdf-lib PDF actually draws.
+ *
+ * Content streams are deflated and the text is written as hex — `<48656c6c6f>
+ * Tj` — so neither a grep over the file nor a naive `(...)\s*Tj` scan finds
+ * anything, and both come back looking like a receipt with no text on it
+ * rather than an extractor that cannot read one.
+ *
+ * Copied from `verify-gita.mjs` rather than shared, for the reason given
+ * there: a check script that imports its assertions from another check script
+ * fails silently in two places at once.
+ */
+function drawnText(bytes) {
+  const buf = Buffer.from(bytes);
+  const raw = buf.toString("latin1");
+
+  let streams = "";
+  const re = /\/Length (\d+)[\s\S]{0,300}?stream\r?\n/g;
+  let match;
+  while ((match = re.exec(raw))) {
+    const start = match.index + match[0].length;
+    const slice = buf.subarray(start, start + Number(match[1]));
+    try {
+      streams += zlib.inflateSync(slice).toString("latin1");
+    } catch {
+      streams += slice.toString("latin1");
+    }
+  }
+
+  return [...streams.matchAll(/(?:\(([^)]*)\)|<([0-9A-Fa-f\s]+)>)\s*Tj/g)]
+    .map((hit) =>
+      hit[1] === undefined
+        ? Buffer.from(hit[2].replace(/\s+/g, ""), "hex").toString("latin1")
+        : hit[1],
+    )
+    .join(" | ");
+}
+
+/** Every phrase that must appear on a document, checked one by one. */
+function checkSays(label, text, phrases) {
+  for (const phrase of phrases) {
+    check(`${label}: "${phrase}"`, text.includes(phrase), true);
+  }
 }
 
 function checkTrue(name, value) {
@@ -358,6 +406,41 @@ async function verifyCharge() {
   check("₹660 collected", twice.collected.amount, 660);
   const secondRow = await Donation.findOne({ orderId: second }).lean();
   check("and it is month two", secondRow.recurring.cycle, 2);
+
+  /*
+   * The 80G receipt for a collection.
+   *
+   * Drawn by the same builder a one-time gift uses, which is the point — the
+   * donor and their assessing officer must see one document, not two formats.
+   * What is checked here is only the part that is specific to a mandate: the
+   * month and the pledge it belongs to. Without them twelve receipts for the
+   * same seva, same donor and same amount are indistinguishable, and the one
+   * failure this cannot be eyeballed for is a receipt that quietly claims to
+   * be a different month than it is.
+   */
+  console.log("\nThe receipt for a collection");
+  const receipt = await buildDonationReceipt(secondRow);
+  checkTrue("it is a PDF", receipt.pdf.length > 1000);
+  check("named after the donation", receipt.filename, `Receipt-${second}.pdf`);
+  const receiptText = drawnText(receipt.pdf);
+  checkSays("receipt", receiptText, [
+    "Pledge number",
+    "NS-101",
+    "Collection",
+    "Month 2",
+    "standing instruction",
+    /* Still the ordinary donation receipt underneath. */
+    "80G",
+    second,
+    "Verify Donor",
+    "ABCDE1234F",
+  ]);
+
+  /* A one-time gift must not pick up any of it. */
+  const oneTime = { ...secondRow, recurring: undefined };
+  const plainText = drawnText((await buildDonationReceipt(oneTime)).pdf);
+  check("a one-time gift names no pledge", plainText.includes("Pledge number"), false);
+  check("and no month", plainText.includes("Collection"), false);
 
   console.log("\nWhat is not money");
   const failed = await recordCharge(
