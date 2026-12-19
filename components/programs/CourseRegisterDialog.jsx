@@ -40,10 +40,17 @@ import { ClerkAutofillBridge } from "./ClerkAutofillBridge";
  * dimmed page around it that is a tap target which throws the form away.
  */
 
+const GENDERS = ["male", "female", "other"];
+const MARITAL = ["married", "unmarried"];
+
 const schema = z.object({
   name: z.string().trim().min(1),
   email: z.string().trim().email(),
   phone: z.string().trim().min(6),
+  /* Both start unanswered, so an untouched group fails on submit. The pills
+     carry their own error line, which is why no message is set here. */
+  gender: z.enum(GENDERS),
+  maritalStatus: z.enum(MARITAL),
 });
 
 export function CourseRegisterDialog({
@@ -204,6 +211,20 @@ export function CourseRegisterDialog({
               <Input id="cr-email" type="email" autoComplete="email" {...register("email")} />
               {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
             </div>
+
+            <PillGroup
+              legend={t("form_gender")}
+              options={GENDERS.map((key) => ({ key, label: t(`gender_${key}`) }))}
+              register={register("gender")}
+              error={errors.gender && t("form_pick_one")}
+            />
+
+            <PillGroup
+              legend={t("form_marital")}
+              options={MARITAL.map((key) => ({ key, label: t(`marital_${key}`) }))}
+              register={register("maritalStatus")}
+              error={errors.maritalStatus && t("form_pick_one")}
+            />
           </div>
 
           {/* Pinned to the bottom: on a phone the fields run past one viewport
@@ -231,5 +252,31 @@ export function CourseRegisterDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * One question answered by tapping one pill — gender, marital status.
+ *
+ * Radios rather than a `<select>`: two or three options are faster to tap than
+ * to open, and the whole answer stays on screen.
+ */
+function PillGroup({ legend, options, register, error }) {
+  return (
+    <fieldset className="flex flex-col">
+      <legend className="mb-2 text-sm text-muted-foreground">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option.key}
+            className="min-h-11 cursor-pointer rounded-full border border-input bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:border-primary/40 has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+          >
+            <input type="radio" value={option.key} className="sr-only" {...register} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
+    </fieldset>
   );
 }

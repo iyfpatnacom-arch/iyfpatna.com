@@ -21,7 +21,14 @@ const bodySchema = z.object({
   phone: z.string().trim().min(6).max(20),
   note: z.string().trim().max(500).optional(),
   locale: z.enum(["hi", "en"]).default("hi"),
-});
+  /* Optional on the schema, required for a course below: the programs form
+     (JoinModal) posts here too and has never asked either question. */
+  gender: z.enum(["male", "female", "other"]).optional(),
+  maritalStatus: z.enum(["married", "unmarried"]).optional(),
+}).refine(
+  (data) => data.itemType !== "course" || (data.gender && data.maritalStatus),
+  { message: "gender and maritalStatus are required for a course" }
+);
 
 export async function POST(request) {
   const registrationsOpen = await getFlag("registrations.programsOpen", true);
@@ -66,6 +73,8 @@ export async function POST(request) {
       name: data.name,
       email: data.email,
       phone: data.phone,
+      gender: data.gender,
+      maritalStatus: data.maritalStatus,
       note: data.note,
     });
     ids.push(registration._id.toString());

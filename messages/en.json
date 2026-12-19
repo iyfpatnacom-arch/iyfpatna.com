@@ -139,7 +139,15 @@
     "form_courses_placeholder": "Select one or more",
     "form_courses_count": "{count, plural, one {# course} other {# courses}} selected",
     "form_courses_required": "Please pick at least one course.",
-    "form_close": "Close"
+    "form_close": "Close",
+    "form_gender": "Gender",
+    "gender_male": "Male",
+    "gender_female": "Female",
+    "gender_other": "Other",
+    "form_marital": "Marital status",
+    "marital_married": "Married",
+    "marital_unmarried": "Unmarried",
+    "form_pick_one": "Please pick one."
   },
   "course_page": {
     "back": "All courses",
@@ -1269,7 +1277,10 @@
     "creg_search_placeholder": "Name, phone or email",
     "creg_filter_course": "Course",
     "creg_col_course": "Course",
-    "creg_people": "{count} people"
+    "creg_people": "{count} people",
+    "creg_col_marital": "Marital status",
+    "creg_marital_married": "Married",
+    "creg_marital_unmarried": "Unmarried"
   },
   "auth": {
     "sign_in": "Sign in",

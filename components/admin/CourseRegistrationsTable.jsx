@@ -61,9 +61,27 @@ function downloadCsv(content, filename) {
 
 /** The BOM keeps Excel from reading the Hindi titles as mojibake. */
 function buildCsv(rows) {
-  const header = ["Name", "Phone", "Email", "Course", "Note", "Registered (IST)"];
+  const header = [
+    "Name",
+    "Phone",
+    "Email",
+    "Gender",
+    "Marital status",
+    "Course",
+    "Note",
+    "Registered (IST)",
+  ];
   const lines = rows.map((row) =>
-    [row.name, row.phone, row.email, row.course, row.note, csvTime(row.createdAt)]
+    [
+      row.name,
+      row.phone,
+      row.email,
+      row.gender,
+      row.maritalStatus,
+      row.course,
+      row.note,
+      csvTime(row.createdAt),
+    ]
       .map(csvCell)
       .join(",")
   );
@@ -171,6 +189,8 @@ export function CourseRegistrationsTable({ rows, courses }) {
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_name")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_phone")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_email")}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t("gita_d_gender")}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t("creg_col_marital")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("creg_col_course")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_registered")}</th>
               </tr>
@@ -192,6 +212,12 @@ export function CourseRegistrationsTable({ rows, courses }) {
                     </a>
                   </td>
                   <td className="px-4 py-3 break-all text-muted-foreground">{row.email}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {row.gender ? t(`gita_gender_${row.gender}`) : "—"}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {row.maritalStatus ? t(`creg_marital_${row.maritalStatus}`) : "—"}
+                  </td>
                   <td className="px-4 py-3">{row.course}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                     {dateFormat.format(new Date(row.createdAt))}

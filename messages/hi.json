@@ -139,7 +139,15 @@
     "form_courses_placeholder": "एक या अधिक चुनें",
     "form_courses_count": "{count} कोर्स चुने गए",
     "form_courses_required": "कृपया कम से कम एक कोर्स चुनें।",
-    "form_close": "बंद करें"
+    "form_close": "बंद करें",
+    "form_gender": "लिंग",
+    "gender_male": "पुरुष",
+    "gender_female": "महिला",
+    "gender_other": "अन्य",
+    "form_marital": "वैवाहिक स्थिति",
+    "marital_married": "विवाहित",
+    "marital_unmarried": "अविवाहित",
+    "form_pick_one": "कृपया एक चुनें।"
   },
   "course_page": {
     "back": "सभी कोर्स",
@@ -1269,7 +1277,10 @@
     "creg_search_placeholder": "नाम, फ़ोन या ईमेल",
     "creg_filter_course": "कोर्स",
     "creg_col_course": "कोर्स",
-    "creg_people": "{count} लोग"
+    "creg_people": "{count} लोग",
+    "creg_col_marital": "वैवाहिक स्थिति",
+    "creg_marital_married": "विवाहित",
+    "creg_marital_unmarried": "अविवाहित"
   },
   "auth": {
     "sign_in": "साइन इन करें",

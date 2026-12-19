@@ -13,6 +13,9 @@ const RegistrationSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
+    /* Asked only by the courses form; program rows predate it and have none. */
+    gender: { type: String, enum: ["male", "female", "other"] },
+    maritalStatus: { type: String, enum: ["married", "unmarried"] },
     note: { type: String, trim: true },
     status: {
       type: String,

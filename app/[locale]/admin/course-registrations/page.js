@@ -43,7 +43,7 @@ export default async function CourseRegistrationsPage({ params }) {
   try {
     await dbConnect();
     const docs = await Registration.find({ itemType: "course" })
-      .select("name email phone note itemTitle createdAt")
+      .select("name email phone gender maritalStatus note itemTitle createdAt")
       .sort({ createdAt: -1 })
       .lean();
     rows = docs.map((doc) => ({
@@ -51,6 +51,8 @@ export default async function CourseRegistrationsPage({ params }) {
       name: doc.name,
       email: doc.email,
       phone: doc.phone,
+      gender: doc.gender || null,
+      maritalStatus: doc.maritalStatus || null,
       note: doc.note || null,
       course: doc.itemTitle?.[locale] || doc.itemTitle?.en || "—",
       createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
