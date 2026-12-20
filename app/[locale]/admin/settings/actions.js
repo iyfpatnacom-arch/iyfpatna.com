@@ -35,7 +35,7 @@ export async function saveTempleWhatsappGroupUrl(input) {
 /* Not exported: a "use server" file exposes every export as an endpoint, and
    the key must never be something the caller chooses. */
 async function saveWhatsappSetting(key, input) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("settings");
 
   const { url, error } = parseWhatsappUrl(input);
   if (error) return { ok: false, error };

@@ -20,7 +20,7 @@ export default async function AdminCouponsPage({ params }) {
   const t = await getTranslations("admin");
 
   await redirectSignedOut(locale);
-  const user = clerkConfigured ? await getAdminUser() : null;
+  const user = clerkConfigured ? await getAdminUser("coupons") : null;
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">

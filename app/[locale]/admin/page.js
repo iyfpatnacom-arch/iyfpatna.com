@@ -14,12 +14,14 @@ import {
   Sparkles,
   TicketPercent,
   Users,
+  UserCog,
 } from "lucide-react";
 import {
   clerkConfigured,
-  getAdminUser,
+  getSignedInUser,
   redirectSignedOut,
 } from "@/lib/auth-config";
+import { isMasterAdmin, scopesOf } from "@/lib/admin-users";
 import { Panel } from "@/components/site/Panel";
 import { getFestival } from "@/lib/gita-event/catalog";
 
@@ -91,6 +93,10 @@ const TONES = {
     tile: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
     hover: "group-hover:border-amber-500/45",
   },
+  cyan: {
+    tile: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
+    hover: "group-hover:border-cyan-500/45",
+  },
 };
 
 const SECTIONS = [
@@ -109,10 +115,20 @@ const SECTIONS = [
  * The festival's two screens. The register itself is a tab of the course
  * attendance tool and stays listed there; these two are the ones with no other
  * door into them.
+ *
+ * Two scopes rather than one, and this is the split the whole scope system
+ * exists for: the person on the gate gets `scan` and sees the door only, while
+ * the dashboard — every registrant's name, phone and payment — stays behind
+ * `registrations`.
  */
 const GITA_LINKS = [
-  { key: "dashboard", href: "/admin/registrations/gita/overview", Icon: LineChart },
-  { key: "scan", href: "/admin/registrations/scan", Icon: ScanLine },
+  {
+    key: "dashboard",
+    href: "/admin/registrations/gita/overview",
+    Icon: LineChart,
+    scope: "registrations",
+  },
+  { key: "scan", href: "/admin/registrations/scan", Icon: ScanLine, scope: "scan" },
 ];
 
 export default async function AdminHomePage({ params }) {
@@ -121,8 +137,12 @@ export default async function AdminHomePage({ params }) {
   const t = await getTranslations("admin");
 
   await redirectSignedOut(locale);
-  const user = clerkConfigured ? await getAdminUser() : null;
-  if (!user) {
+  /* The signed-in person, then what they may reach — this page has to draw a
+     volunteer their one card without first deciding which card that is. */
+  const user = clerkConfigured ? await getSignedInUser() : null;
+  const scopes = scopesOf(user);
+  const master = isMasterAdmin(user);
+  if (!scopes.length) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
         <Panel className="p-10 text-muted-foreground">
@@ -139,6 +159,19 @@ export default async function AdminHomePage({ params }) {
   const festival = getFestival();
   const festivalTitle = festival.title[locale] || festival.title.en;
 
+  /* Only the cards this person can actually open. A tile that answers
+     "Admins only." is worse than no tile: the volunteer taps it, reads a
+     refusal, and asks whether their access is broken.
+
+     /admin/access is not in `SECTIONS` because it is not a scope — it is the
+     master admin's alone, and handing it out is how a volunteer would promote
+     themselves. */
+  const sections = SECTIONS.filter(({ key }) => scopes.includes(key));
+  const gitaLinks = GITA_LINKS.filter(({ scope }) => scopes.includes(scope));
+  const cards = master
+    ? [...sections, { key: "access", href: "/admin/access", Icon: UserCog, tone: "cyan" }]
+    : sections;
+
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-10 md:py-20">
       <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
@@ -148,7 +181,9 @@ export default async function AdminHomePage({ params }) {
 
       {/* The festival, in amber — the one card that holds other cards, because
           the dashboard and the door are two halves of the same job and belong
-          under one heading rather than loose in the grid below. */}
+          under one heading rather than loose in the grid below. Hidden whole
+          when neither half is this person's to open. */}
+      {gitaLinks.length > 0 && (
       <Panel className="mt-8 border-amber-500/30 bg-amber-500/[0.05] p-6 dark:bg-amber-500/[0.07] md:p-7">
         <div className="flex items-start gap-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300">
@@ -168,7 +203,7 @@ export default async function AdminHomePage({ params }) {
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {GITA_LINKS.map(({ key, href, Icon }) => (
+          {gitaLinks.map(({ key, href, Icon }) => (
             <Link key={key} href={href} className="group">
               <div className="flex h-full items-start gap-3 rounded-xl border border-amber-500/25 bg-card p-4 transition-colors group-hover:border-amber-500/55">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/12 text-amber-700 dark:text-amber-300">
@@ -191,13 +226,16 @@ export default async function AdminHomePage({ params }) {
           ))}
         </div>
       </Panel>
+      )}
 
+      {cards.length > 0 && (
       <h2 className="mt-10 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {t("nav_everything_else")}
+        {gitaLinks.length > 0 ? t("nav_everything_else") : t("nav_your_access")}
       </h2>
+      )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {SECTIONS.map(({ key, href, Icon, tone }) => {
+        {cards.map(({ key, href, Icon, tone }) => {
           const colours = TONES[tone];
           return (
             <Link key={key} href={href} className="group">

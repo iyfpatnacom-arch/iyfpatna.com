@@ -43,7 +43,7 @@ export default async function AdminMarathonVolunteersPage({ params }) {
   const t = await getTranslations("admin");
 
   await redirectSignedOut(locale);
-  const admin = clerkConfigured ? await getAdminUser() : null;
+  const admin = clerkConfigured ? await getAdminUser("marathon") : null;
   if (!admin) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">

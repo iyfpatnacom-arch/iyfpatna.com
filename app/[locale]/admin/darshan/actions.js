@@ -29,7 +29,7 @@ const FOLDER = process.env.IMAGEKIT_DARSHAN_FOLDER || "/IYF/daily-darshan";
  * throws.
  */
 export async function uploadDailyDarshan(formData) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("darshan");
 
   if (!imagekitConfigured()) return { ok: false, error: "darshan_error_config" };
 

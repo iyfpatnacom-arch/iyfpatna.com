@@ -17,7 +17,7 @@ import CheckIn from "@/models/CheckIn";
  * queries and an HMAC.
  */
 export async function GET(request) {
-  const admin = await getAdminUser();
+  const admin = await getAdminUser("checkin");
   if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

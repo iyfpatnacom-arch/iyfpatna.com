@@ -47,7 +47,7 @@ export default async function AdminSettingsPage({ params }) {
   }
 
   await redirectSignedOut(locale);
-  const user = await getAdminUser();
+  const user = await getAdminUser("settings");
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">

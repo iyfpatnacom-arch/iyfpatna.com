@@ -23,7 +23,7 @@ const REVALIDATES = {
 };
 
 export async function toggleFlag(key, enabled) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("flags");
   await setFlag(key, enabled, { updatedBy: userId });
   revalidatePath("/[locale]/admin/flags", "page");
   for (const path of REVALIDATES[key] ?? []) revalidatePath(path, "page");

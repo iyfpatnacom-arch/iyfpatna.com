@@ -59,7 +59,7 @@ async function admitAnyKind(orderId, { eventKey, markedBy, source, locale }) {
  * validates, not an instruction — see `admitGita`.
  */
 export async function admitPass(orderId, token, locale, eventKey = null) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("scan");
   const id = orderIdSchema.safeParse(orderId);
   if (!id.success) return { status: "invalid" };
 
@@ -83,7 +83,7 @@ export async function admitPass(orderId, token, locale, eventKey = null) {
  * the two can be told apart later.
  */
 export async function admitByOrderId(orderId, locale, eventKey = null) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("scan");
   const id = orderIdSchema.safeParse(orderId);
   if (!id.success) return { status: "invalid" };
 
@@ -103,7 +103,7 @@ const toggleSchema = z.object({
 
 /** The course dashboard's tick box for one person on one day. */
 export async function toggleAttendance(orderId, dayKey, present) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("registrations");
   const parsed = toggleSchema.safeParse({ orderId, dayKey, present });
   if (!parsed.success) return { ok: false };
 
@@ -125,7 +125,7 @@ const gitaToggleSchema = toggleSchema.extend({ eventKey: z.enum(EVENT_KEYS) });
  * event would have to decide what an absent one means for a row that holds two.
  */
 export async function toggleGitaAttendance(orderId, eventKey, dayKey, present) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("registrations");
   const parsed = gitaToggleSchema.safeParse({ orderId, eventKey, dayKey, present });
   if (!parsed.success) return { ok: false };
 

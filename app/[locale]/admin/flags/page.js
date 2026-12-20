@@ -31,7 +31,7 @@ export default async function AdminFlagsPage({ params }) {
   }
 
   await redirectSignedOut(locale);
-  const user = await getAdminUser();
+  const user = await getAdminUser("flags");
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">

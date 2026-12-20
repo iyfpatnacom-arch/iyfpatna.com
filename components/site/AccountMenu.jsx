@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { CircleUser, ShieldCheck } from "lucide-react";
-import { isAllowlistedAdmin } from "@/lib/admin-users";
+import { scopesOf } from "@/lib/admin-users";
 
 /**
  * Clerk's avatar menu: the one way in to an account, wherever the layout puts
@@ -35,8 +35,10 @@ export function AccountMenu({ avatarClassName = "h-8 w-8" }) {
   const t = useTranslations("nav");
   const locale = useLocale();
   const { user } = useUser();
-  const isAdmin =
-    isAllowlistedAdmin(user?.id) || user?.publicMetadata?.role === "admin";
+  /* Any access at all, not just a full admin: a gate volunteer granted one
+     screen needs the same door into /admin, which then shows them that screen
+     and nothing else. */
+  const isAdmin = scopesOf(user).length > 0;
 
   return (
     <UserButton appearance={{ elements: { avatarBox: avatarClassName } }}>

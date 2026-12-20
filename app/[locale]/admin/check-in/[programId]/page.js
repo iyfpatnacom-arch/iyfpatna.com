@@ -25,7 +25,7 @@ export default async function CheckInDisplayPage({ params }) {
   const t = await getTranslations("playground.checkin");
 
   await redirectSignedOut(locale);
-  const admin = clerkConfigured ? await getAdminUser() : null;
+  const admin = clerkConfigured ? await getAdminUser("checkin") : null;
 
   if (!admin) {
     return (

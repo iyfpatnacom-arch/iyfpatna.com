@@ -29,7 +29,7 @@ const createSchema = z.object({
 const PATH = "/[locale]/admin/coupons";
 
 export async function createCoupon(input) {
-  const userId = await requireAdmin();
+  const userId = await requireAdmin("coupons");
 
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) {
@@ -48,7 +48,7 @@ export async function createCoupon(input) {
 }
 
 export async function setCouponActive(id, active) {
-  await requireAdmin();
+  await requireAdmin("coupons");
   await dbConnect();
   await Coupon.updateOne({ _id: String(id) }, { $set: { active: Boolean(active) } });
   revalidatePath(PATH, "page");
@@ -59,7 +59,7 @@ export async function setCouponActive(id, active) {
  * registrations list can still be traced back to it — switch it off instead.
  */
 export async function deleteCoupon(id) {
-  await requireAdmin();
+  await requireAdmin("coupons");
   await dbConnect();
   const result = await Coupon.deleteOne({ _id: String(id), uses: 0 });
   revalidatePath(PATH, "page");

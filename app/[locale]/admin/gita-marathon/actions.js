@@ -56,7 +56,7 @@ const statusSchema = z.object({
  * is the off switch, and it keeps the history.
  */
 export async function setVolunteerStatus(input) {
-  const adminId = await requireAdmin();
+  const adminId = await requireAdmin("marathon");
 
   const parsed = statusSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "mar_vol_failed" };
@@ -111,7 +111,7 @@ const verifySchema = z.object({
  * list open is the ordinary case, not the exception.
  */
 export async function verifyCashSettlement(input) {
-  const adminId = await requireAdmin();
+  const adminId = await requireAdmin("marathon");
 
   const parsed = verifySchema.safeParse(input);
   if (!parsed.success) {
@@ -205,7 +205,7 @@ const issueSchema = z.object({
  * would not be.
  */
 export async function issueVolunteerStock(input) {
-  const adminId = await requireAdmin();
+  const adminId = await requireAdmin("marathon");
 
   const parsed = issueSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "mar_stock_failed" };
@@ -315,7 +315,7 @@ const matchSchema = z.object({
  * same list do not overwrite each other's name on it.
  */
 export async function matchUpiClaim(input) {
-  const adminId = await requireAdmin();
+  const adminId = await requireAdmin("marathon");
 
   const parsed = matchSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "mar_claim_failed" };

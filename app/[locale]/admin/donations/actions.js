@@ -42,7 +42,7 @@ const orderSchema = z.object({
  * be offering a button that cannot work.
  */
 export async function donationLinks(input) {
-  await requireAdmin();
+  await requireAdmin("donations");
 
   const parsed = orderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "don_link_failed" };
@@ -81,7 +81,7 @@ export async function donationLinks(input) {
  * says they never got it.
  */
 export async function resendDonationReceipt(input) {
-  const adminId = await requireAdmin();
+  const adminId = await requireAdmin("donations");
 
   const parsed = orderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "don_resend_failed" };

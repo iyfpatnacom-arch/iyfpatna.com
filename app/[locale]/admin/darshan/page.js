@@ -26,7 +26,7 @@ export default async function AdminDarshanPage({ params }) {
   const format = await getFormatter();
 
   await redirectSignedOut(locale);
-  const user = clerkConfigured ? await getAdminUser() : null;
+  const user = clerkConfigured ? await getAdminUser("darshan") : null;
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">

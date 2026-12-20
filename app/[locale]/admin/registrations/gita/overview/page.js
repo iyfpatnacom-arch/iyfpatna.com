@@ -121,7 +121,7 @@ export default async function GitaOverviewPage({ params, searchParams }) {
   const t = await getTranslations("admin");
 
   await redirectSignedOut(locale);
-  const admin = clerkConfigured ? await getAdminUser() : null;
+  const admin = clerkConfigured ? await getAdminUser("registrations") : null;
   if (!admin) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
