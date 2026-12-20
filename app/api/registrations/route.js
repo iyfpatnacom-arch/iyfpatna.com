@@ -25,9 +25,12 @@ const bodySchema = z.object({
      (JoinModal) posts here too and has never asked either question. */
   gender: z.enum(["male", "female", "other"]).optional(),
   maritalStatus: z.enum(["married", "unmarried"]).optional(),
+  mayapurCamp: z.enum(["yes", "no"]).optional(),
 }).refine(
-  (data) => data.itemType !== "course" || (data.gender && data.maritalStatus),
-  { message: "gender and maritalStatus are required for a course" }
+  (data) =>
+    data.itemType !== "course" ||
+    (data.gender && data.maritalStatus && data.mayapurCamp),
+  { message: "gender, maritalStatus and mayapurCamp are required for a course" }
 );
 
 export async function POST(request) {
@@ -75,6 +78,7 @@ export async function POST(request) {
       phone: data.phone,
       gender: data.gender,
       maritalStatus: data.maritalStatus,
+      mayapurCamp: data.mayapurCamp,
       note: data.note,
     });
     ids.push(registration._id.toString());

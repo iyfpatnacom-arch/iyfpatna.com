@@ -16,6 +16,7 @@ const RegistrationSchema = new mongoose.Schema(
     /* Asked only by the courses form; program rows predate it and have none. */
     gender: { type: String, enum: ["male", "female", "other"] },
     maritalStatus: { type: String, enum: ["married", "unmarried"] },
+    mayapurCamp: { type: String, enum: ["yes", "no"] },
     note: { type: String, trim: true },
     status: {
       type: String,

@@ -67,6 +67,7 @@ function buildCsv(rows) {
     "Email",
     "Gender",
     "Marital status",
+    "Mayapur camp",
     "Course",
     "Note",
     "Registered (IST)",
@@ -78,6 +79,7 @@ function buildCsv(rows) {
       row.email,
       row.gender,
       row.maritalStatus,
+      row.mayapurCamp,
       row.course,
       row.note,
       csvTime(row.createdAt),
@@ -191,6 +193,7 @@ export function CourseRegistrationsTable({ rows, courses }) {
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_email")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("gita_d_gender")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("creg_col_marital")}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t("creg_col_mayapur")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("creg_col_course")}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t("reg_col_registered")}</th>
               </tr>
@@ -217,6 +220,9 @@ export function CourseRegistrationsTable({ rows, courses }) {
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     {row.maritalStatus ? t(`creg_marital_${row.maritalStatus}`) : "—"}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {row.mayapurCamp ? t(row.mayapurCamp === "yes" ? "reg_yes" : "reg_no") : "—"}
                   </td>
                   <td className="px-4 py-3">{row.course}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">

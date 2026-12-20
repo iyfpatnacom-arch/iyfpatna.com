@@ -42,6 +42,7 @@ import { ClerkAutofillBridge } from "./ClerkAutofillBridge";
 
 const GENDERS = ["male", "female", "other"];
 const MARITAL = ["married", "unmarried"];
+const MAYAPUR = ["yes", "no"];
 
 const schema = z.object({
   name: z.string().trim().min(1),
@@ -51,6 +52,7 @@ const schema = z.object({
      carry their own error line, which is why no message is set here. */
   gender: z.enum(GENDERS),
   maritalStatus: z.enum(MARITAL),
+  mayapurCamp: z.enum(MAYAPUR),
 });
 
 export function CourseRegisterDialog({
@@ -225,6 +227,13 @@ export function CourseRegisterDialog({
               register={register("maritalStatus")}
               error={errors.maritalStatus && t("form_pick_one")}
             />
+
+            <PillGroup
+              legend={t("form_mayapur")}
+              options={MAYAPUR.map((key) => ({ key, label: t(`mayapur_${key}`) }))}
+              register={register("mayapurCamp")}
+              error={errors.mayapurCamp && t("form_pick_one")}
+            />
           </div>
 
           {/* Pinned to the bottom: on a phone the fields run past one viewport
@@ -256,7 +265,7 @@ export function CourseRegisterDialog({
 }
 
 /**
- * One question answered by tapping one pill — gender, marital status.
+ * One question answered by tapping one pill — gender, marital status, Mayapur camp.
  *
  * Radios rather than a `<select>`: two or three options are faster to tap than
  * to open, and the whole answer stays on screen.
