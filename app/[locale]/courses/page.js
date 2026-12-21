@@ -32,13 +32,14 @@ async function loadCourses() {
     ]);
 
     const items = toPlain(courses);
-    return {
-      items: items.length ? items : FALLBACK_COURSES,
-      registrationsOpen,
-    };
+    /* Fallback cards carry `fallback-*` ids that /api/registrations rejects,
+       so the form stays shut rather than failing on submit. */
+    return items.length
+      ? { items, registrationsOpen }
+      : { items: FALLBACK_COURSES, registrationsOpen: false };
   } catch (error) {
     console.warn("[courses] database unavailable, using fallback:", error.message);
-    return { items: FALLBACK_COURSES, registrationsOpen: true };
+    return { items: FALLBACK_COURSES, registrationsOpen: false };
   }
 }
 

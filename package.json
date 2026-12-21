@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed": "node scripts/seed.mjs",
     "seed:flags": "node scripts/seed-flags.mjs",
+    "seed:catalog": "node scripts/seed-catalog.mjs",
     "verify:digipin": "node scripts/verify-digipin.mjs",
     "verify:marathon": "node --import ./scripts/alias-register.mjs scripts/verify-marathon.mjs",
     "verify:donations": "node --import ./scripts/alias-register.mjs scripts/verify-donations.mjs",

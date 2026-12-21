@@ -43,13 +43,13 @@ async function loadPrograms() {
     ]);
 
     const items = toPlain(programs);
-    return {
-      items: items.length ? items : FALLBACK_PROGRAMS,
-      registrationsOpen,
-    };
+    /* See the courses loader: fallback ids cannot be registered against. */
+    return items.length
+      ? { items, registrationsOpen }
+      : { items: FALLBACK_PROGRAMS, registrationsOpen: false };
   } catch (error) {
     console.warn("[programs] database unavailable, using fallback:", error.message);
-    return { items: FALLBACK_PROGRAMS, registrationsOpen: true };
+    return { items: FALLBACK_PROGRAMS, registrationsOpen: false };
   }
 }
 
