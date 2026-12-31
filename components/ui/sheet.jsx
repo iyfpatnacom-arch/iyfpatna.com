@@ -47,7 +47,11 @@ function SheetOverlay({
 }
 
 /**
- * Marks the document while any sheet is mounted, so the page behind can recede.
+ * Marks the document while any sheet is open, so the page behind can recede.
+ *
+ * Rendered inside the portal, which Base UI mounts only while the sheet is
+ * open — in SheetContent's own body the effect ran as soon as a page rendered
+ * a closed <Sheet>, leaving every page permanently scaled and dimmed.
  *
  * A counter rather than a boolean: two sheets can overlap — a nav sheet that
  * opens a second one — and the first to close must not undo the effect while
@@ -57,7 +61,7 @@ function SheetOverlay({
  */
 let openSheets = 0;
 
-function useRecedeBehind() {
+function RecedeBehind() {
   React.useEffect(() => {
     openSheets += 1;
     document.documentElement.dataset.sheetOpen = "true";
@@ -66,6 +70,7 @@ function useRecedeBehind() {
       if (openSheets === 0) delete document.documentElement.dataset.sheetOpen;
     };
   }, []);
+  return null;
 }
 
 function SheetContent({
@@ -75,10 +80,9 @@ function SheetContent({
   showCloseButton = true,
   ...props
 }) {
-  useRecedeBehind();
-
   return (
     <SheetPortal>
+      <RecedeBehind />
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
