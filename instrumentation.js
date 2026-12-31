@@ -2,6 +2,7 @@ import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import { createOnRequestError } from "@posthog/next";
+import * as Sentry from "@sentry/nextjs";
 import { getPostHogServer } from "@/lib/posthog-server";
 
 const posthogToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
@@ -51,16 +52,26 @@ if (loggerProvider && process.env.NEXT_RUNTIME === "nodejs") {
   });
 }
 
-export const onRequestError =
+const posthogOnRequestError =
   posthogToken && posthogHost
     ? createOnRequestError({
         apiKey: posthogToken,
         host: posthogHost,
       })
-    : async () => {};
+    : null;
+
+// Both trackers see every server error: PostHog is the incumbent, Sentry is on
+// trial. Neither is allowed to swallow the other's report, hence allSettled.
+export async function onRequestError(...args) {
+  await Promise.allSettled([
+    Sentry.captureRequestError(...args),
+    posthogOnRequestError ? posthogOnRequestError(...args) : undefined,
+  ]);
+}
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NEXT_PUBLIC_SENTRY_DSN) await import("./sentry.server.config");
   getPostHogServer();
   if (process.env.NODE_ENV === "production") return; // never auto-seed a real database
   if (process.env.MONGODB_URI) return; // real database — seed explicitly via `npm run seed`

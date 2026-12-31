@@ -36,9 +36,12 @@ import {
   isEnrollmentOpen,
   pricingOf,
 } from "@/lib/courses/catalog";
+import { getCourseWhatsappGroupUrl } from "@/lib/settings";
 import { gatewayChoices, paymentMode } from "@/lib/payments/gateways";
 import { payableFor } from "@/lib/payments/payables";
+import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/site/Panel";
+import { WhatsappIcon } from "@/components/site/WhatsappIcon";
 import { CourseNav } from "@/components/courses/CourseNav";
 import { HeroVideo } from "@/components/courses/HeroVideo";
 import { StatsMarquee } from "@/components/courses/StatsMarquee";
@@ -180,6 +183,7 @@ export default async function CoursePage({ params }) {
 
   const t = await getTranslations("course_page");
   const { status, seatsLeft } = await loadAvailability(course);
+  const whatsappUrl = await getCourseWhatsappGroupUrl();
   const { amount, mrp, discountPercent } = pricingOf(course);
 
   const L = (field) => field?.[locale] ?? field?.en ?? "";
@@ -229,6 +233,7 @@ export default async function CoursePage({ params }) {
     { id: "details", label: t("nav_details") },
     { id: "reviews", label: t("nav_reviews") },
     { id: "faq", label: t("nav_faq") },
+    { id: "whatsapp", label: t("nav_whatsapp") },
   ];
 
   const marqueeStats = course.stats.map((stat) => ({
@@ -729,6 +734,31 @@ export default async function CoursePage({ params }) {
               <Phone className="size-4 text-primary" aria-hidden="true" />
               {ORG.phone}
             </a>
+          </div>
+        </Section>
+
+        {/* -------------------------------------------------------- whatsapp */}
+        {/* Last band before the final CTA, and deliberately not competing with
+            it: someone who is ready pays, someone who is not still has a way to
+            stay in touch instead of leaving with nothing. The href comes from
+            /admin/settings, so a rotated batch group is one save — and it is the
+            same link the post-payment confirmation sends. */}
+        <Section id="whatsapp">
+          <SectionHead
+            eyebrow={t("whatsapp_eyebrow")}
+            title={t("whatsapp_title")}
+            body={t("whatsapp_body")}
+          />
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <Button
+              size="lg"
+              className="min-h-12 rounded-full bg-whatsapp px-6 text-white hover:bg-whatsapp-strong focus-visible:ring-whatsapp/40"
+              render={<a href={whatsappUrl} target="_blank" rel="noopener noreferrer" />}
+            >
+              <WhatsappIcon className="size-4" />
+              {t("whatsapp_cta")}
+            </Button>
+            <p className="text-xs text-muted-foreground">{t("whatsapp_note")}</p>
           </div>
         </Section>
 

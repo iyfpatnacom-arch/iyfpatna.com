@@ -1,16 +1,31 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Mixed heights so the placeholder reads as a masonry grid, not a table.
-const HEIGHTS = ["h-56", "h-40", "h-64", "h-48", "h-36", "h-60", "h-44", "h-52"];
+/**
+ * Aspect ratios, not fixed heights.
+ *
+ * The grid is masonry and every real card is sized by its photograph's own
+ * ratio, so a placeholder built from `h-56` matches at one column width and
+ * misses at every other — and the handoff from grey to photographs becomes a
+ * reflow. These are the shapes a temple gallery is actually made of: portraits
+ * of deities, wide shots of a hall, the odd square from a phone.
+ */
+const RATIOS = ["4/5", "3/2", "1/1", "4/3", "2/3", "16/10", "5/4", "3/4"];
 
 export function GalleryGridSkeleton({ count = 12 }) {
   return (
     <div className="mt-10 columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton
+        /* The same border, radius and margins as a real tile, so only the fill
+           changes when the photographs arrive. */
+        <div
           key={i}
-          className={`mb-3 w-full rounded-xl sm:mb-4 ${HEIGHTS[i % HEIGHTS.length]}`}
-        />
+          className="mb-3 w-full break-inside-avoid overflow-hidden rounded-xl border border-border sm:mb-4"
+        >
+          <Skeleton
+            className="w-full rounded-none"
+            style={{ aspectRatio: RATIOS[i % RATIOS.length] }}
+          />
+        </div>
       ))}
     </div>
   );

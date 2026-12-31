@@ -32,6 +32,11 @@ export async function saveTempleWhatsappGroupUrl(input) {
   return saveWhatsappSetting(SETTING_KEYS.templeWhatsappGroupUrl, input);
 }
 
+/** Same, for the course batch group on the course landing page. */
+export async function saveCourseWhatsappGroupUrl(input) {
+  return saveWhatsappSetting(SETTING_KEYS.courseWhatsappGroupUrl, input);
+}
+
 /* Not exported: a "use server" file exposes every export as an endpoint, and
    the key must never be something the caller chooses. */
 async function saveWhatsappSetting(key, input) {

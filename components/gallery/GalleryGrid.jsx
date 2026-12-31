@@ -1,14 +1,102 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { loaderFor } from "@/lib/imagekit-loader";
+import { LiquidHeart } from "@/components/motion/LiquidHeart";
+import { haptic } from "@/lib/playground/haptics";
+
+/**
+ * Photographs this visitor has kept, in their own browser.
+ *
+ * Local on purpose: there are no accounts on this site, and a heart that
+ * quietly posted to a server would be collecting something nobody agreed to.
+ * It is a bookmark, not a public like — there is no count, and nothing here
+ * leaves the device.
+ *
+ * Read in an effect rather than during the first render, so the server's HTML
+ * and the browser's first paint agree and React does not throw away the tree.
+ */
+const FAVOURITES_KEY = "iyf:gallery:favourites";
+
+/* One array shared by every reader, so `useSyncExternalStore` is handed the
+   same reference until the data really changes — returning a fresh `[]` each
+   time would spin React in a render loop. */
+const NO_FAVOURITES = [];
+let cache = { raw: null, value: NO_FAVOURITES };
+const listeners = new Set();
+
+function readFavourites() {
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(FAVOURITES_KEY);
+  } catch {
+    /* Private mode, or storage switched off. A lost bookmark list is not
+       worth a broken gallery. */
+  }
+  if (raw !== cache.raw) {
+    let value = NO_FAVOURITES;
+    try {
+      const parsed = JSON.parse(raw ?? "null");
+      /* Anything could be sitting under this key — another app on the same
+         origin, or our own older shape. Only an array of strings is ours. */
+      if (Array.isArray(parsed)) value = parsed.filter((id) => typeof id === "string");
+    } catch {}
+    cache = { raw, value };
+  }
+  return cache.value;
+}
+
+function subscribe(onChange) {
+  listeners.add(onChange);
+  /* Another tab of the same gallery is still this visitor. */
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** Nothing is favourited until the browser has been asked, which is the truth
+    the server can state: it has no idea what is in this person's storage. */
+const serverSnapshot = () => NO_FAVOURITES;
+
+function useFavourites() {
+  const ids = useSyncExternalStore(subscribe, readFavourites, serverSnapshot);
+
+  const toggle = useCallback((id) => {
+    const current = readFavourites();
+    const next = current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id];
+    try {
+      window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(next));
+    } catch {}
+    for (const listener of listeners) listener();
+  }, []);
+
+  return [ids, toggle];
+}
 
 const srcOf = (item) => item.src ?? item.image;
+
+/* One id per photograph, shared by its tile in the grid and its full-screen
+   copy, which is what lets the one morph into the other. It has to be stable
+   across both mounts, so it is derived from the row rather than the index —
+   an index would re-point at a different photo as soon as the list changed. */
+const layoutIdOf = (item) => `gallery-photo-${item._id ?? item.id ?? srcOf(item)}`;
 
 /**
  * A photograph that holds its space with a pulsing placeholder and fades in
@@ -56,15 +144,34 @@ export function GalleryGrid({ items }) {
   const locale = useLocale();
   const t = useTranslations("gallery");
   const [index, setIndex] = useState(null);
+  const [favourites, toggleFavourite] = useFavourites();
 
   const captionOf = (item) =>
     typeof item.caption === "string" ? item.caption : item.caption?.[locale];
 
+  const still = useReducedMotion();
+
   return (
     <>
-      <div className="mt-10 columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
+      {/* The handoff from the skeleton: same columns, same gaps, same card
+          shape, so nothing jumps — only the grey becomes photographs. 200ms
+          is long enough to read as a change and short enough not to feel like
+          a second load. */}
+      <motion.div
+        initial={still ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="mt-10 columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4"
+      >
         {items.map((item, i) => {
           const caption = captionOf(item);
+          const width = item.width ?? 900;
+          const height = item.height ?? 700;
+          /* While this photo is the one open, its tile stands empty and keeps
+             the column's height. Two live elements cannot share a layout id —
+             the morph needs exactly one source and one destination. */
+          const lifted = index === i;
+
           return (
             <button
               key={item._id ?? item.id ?? srcOf(item)}
@@ -73,36 +180,55 @@ export function GalleryGrid({ items }) {
               aria-label={caption || t("open_image")}
               className="group mb-3 block w-full break-inside-avoid overflow-hidden rounded-xl border border-border transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:mb-4"
             >
-              <Photo
-                item={item}
-                alt={caption ?? ""}
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                eager={i < 4}
-                className="transition-[opacity,transform] duration-500 group-hover:scale-[1.03]"
-              />
+              {lifted ? (
+                <span
+                  aria-hidden="true"
+                  className="block w-full bg-muted/60"
+                  style={{ aspectRatio: `${width} / ${height}` }}
+                />
+              ) : (
+                <motion.span layoutId={layoutIdOf(item)} className="block">
+                  <Photo
+                    item={item}
+                    alt={caption ?? ""}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                    eager={i < 4}
+                    className="transition-[opacity,transform] duration-500 group-hover:scale-[1.03]"
+                  />
+                </motion.span>
+              )}
             </button>
           );
         })}
-      </div>
+      </motion.div>
 
       <Lightbox
         items={items}
         index={index}
         onIndexChange={setIndex}
         captionOf={captionOf}
+        favourites={favourites}
+        onToggleFavourite={toggleFavourite}
       />
     </>
   );
 }
 
-function Lightbox({ items, index, onIndexChange, captionOf }) {
+function Lightbox({
+  items,
+  index,
+  onIndexChange,
+  captionOf,
+  favourites,
+  onToggleFavourite,
+}) {
   const t = useTranslations("gallery");
+  const still = useReducedMotion();
   const open = index !== null;
   const active = open ? items[index] : null;
   const count = items.length;
   const [loadedSrc, setLoadedSrc] = useState(null);
   const loading = !active || loadedSrc !== srcOf(active);
-  const touchStart = useRef(null);
 
   const go = useCallback(
     (step) => onIndexChange((i) => (i === null ? i : (i + step + count) % count)),
@@ -130,19 +256,33 @@ function Lightbox({ items, index, onIndexChange, captionOf }) {
     }
   }, [open, index, items, count]);
 
-  const onTouchStart = (e) => {
-    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  const onTouchEnd = (e) => {
-    if (!touchStart.current) return;
-    const dx = e.changedTouches[0].clientX - touchStart.current.x;
-    const dy = e.changedTouches[0].clientY - touchStart.current.y;
-    touchStart.current = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
-    else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) onIndexChange(null);
+  /* The tilt is driven by how fast the finger is moving, not by how far it has
+     got: `x` is the drag position, its velocity is mapped to a few degrees of
+     lean, and the spring brings it back to flat the moment the finger stops.
+     A flick therefore leans further than a slow drag of the same distance,
+     which is the whole point — the photo has weight. */
+  const x = useMotionValue(0);
+  const xVelocity = useVelocity(x);
+  const lean = useTransform(xVelocity, [-1800, 0, 1800], [10, 0, -10], {
+    clamp: true,
+  });
+  const tilt = useSpring(lean, { stiffness: 240, damping: 26, mass: 0.6 });
+
+  const onDragEnd = (_event, info) => {
+    const { offset, velocity } = info;
+    /* A flick counts even when it barely moved, so the gesture does not need
+       to cross the screen on a 6-inch phone. */
+    if (Math.abs(offset.x) > Math.abs(offset.y)) {
+      if (offset.x < -60 || velocity.x < -500) go(1);
+      else if (offset.x > 60 || velocity.x > 500) go(-1);
+    } else if (offset.y > 100 || velocity.y > 600) {
+      onIndexChange(null);
+    }
   };
 
   const caption = active ? captionOf(active) : null;
+  const favouriteId = active ? layoutIdOf(active) : null;
+  const favourited = Boolean(favouriteId && favourites.includes(favouriteId));
   const navButton =
     "grid size-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none";
 
@@ -160,43 +300,70 @@ function Lightbox({ items, index, onIndexChange, captionOf }) {
               <span className="text-sm text-white/70 tabular-nums">
                 {index + 1} / {count}
               </span>
-              <button
-                type="button"
-                onClick={() => onIndexChange(null)}
-                aria-label={t("close_image")}
-                className={navButton}
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic("bead");
+                    onToggleFavourite(favouriteId);
+                  }}
+                  aria-pressed={favourited}
+                  aria-label={t(favourited ? "unfavourite_image" : "favourite_image")}
+                  className={cn(navButton, favourited && "text-rose-400")}
+                >
+                  <LiquidHeart filled={favourited} className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onIndexChange(null)}
+                  aria-label={t("close_image")}
+                  className={navButton}
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            <div
-              className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16"
-              onTouchStart={onTouchStart}
-              onTouchEnd={onTouchEnd}
-            >
+            <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16">
               {loading && (
                 <Loader2
                   className="absolute size-8 animate-spin text-white/60"
                   aria-hidden="true"
                 />
               )}
-              <Image
-                key={srcOf(active)}
-                src={srcOf(active)}
-                loader={loaderFor(srcOf(active))}
-                alt={caption ?? ""}
-                width={active.width ?? 1600}
-                height={active.height ?? 1200}
-                sizes="(min-width: 1024px) 80vw, 100vw"
-                loading="eager"
-                onLoad={() => setLoadedSrc(srcOf(active))}
-                className={cn(
-                  "h-auto max-h-full w-auto max-w-full rounded-lg object-contain transition-opacity duration-300 select-none",
-                  loading ? "opacity-0" : "opacity-100",
-                )}
-                draggable={false}
-              />
+              {/* Two elements, deliberately: the drag transform lives on the
+                  outer one and the shared-element projection on the inner, so
+                  framer-motion is never asked to own one element's transform
+                  for two purposes at once. */}
+              <motion.div
+                drag
+                dragDirectionLock
+                dragSnapToOrigin
+                dragElastic={0.18}
+                dragMomentum={false}
+                onDragEnd={onDragEnd}
+                style={{ x, rotate: still ? 0 : tilt }}
+                className="flex max-h-full min-h-0 touch-none items-center justify-center"
+              >
+                <motion.div layoutId={layoutIdOf(active)} className="flex min-h-0">
+                  <Image
+                    key={srcOf(active)}
+                    src={srcOf(active)}
+                    loader={loaderFor(srcOf(active))}
+                    alt={caption ?? ""}
+                    width={active.width ?? 1600}
+                    height={active.height ?? 1200}
+                    sizes="(min-width: 1024px) 80vw, 100vw"
+                    loading="eager"
+                    onLoad={() => setLoadedSrc(srcOf(active))}
+                    className={cn(
+                      "h-auto max-h-full w-auto max-w-full rounded-lg object-contain transition-opacity duration-300 select-none",
+                      loading ? "opacity-0" : "opacity-100",
+                    )}
+                    draggable={false}
+                  />
+                </motion.div>
+              </motion.div>
 
               {count > 1 && (
                 <>

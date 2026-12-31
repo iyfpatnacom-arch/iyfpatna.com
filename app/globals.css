@@ -1071,3 +1071,43 @@
 body:has([data-hide-whatsapp-fab]) [data-whatsapp-fab] {
   display: none;
 }
+
+/* ---------------------------------------------------------- stack recede */
+
+/* The page behind an open sheet steps back, the way a card does when another
+   is laid on top of it. The sheet portals to <body>, outside the shell, so
+   only the page moves.
+
+   `transform-origin: top` rather than centre: the thing a thumb is looking at
+   when a sheet opens is near the top, and scaling about the middle slides the
+   header up out of view. `overflow: hidden` is what lets the corners round,
+   and it also stops the page behind from scrolling, which is wanted anyway. */
+[data-app-shell] {
+  transform-origin: top center;
+  transition:
+    transform 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    filter 380ms ease;
+}
+
+html[data-sheet-open] [data-app-shell] {
+  transform: scale(0.92);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  filter: brightness(0.82);
+}
+
+/* The dimming stays — it is what says the page behind is not the thing you
+   are using — but the travel goes. A screen that lurches backwards is exactly
+   what this preference is asking us not to do. */
+@media (prefers-reduced-motion: reduce) {
+  [data-app-shell] {
+    transition: filter 200ms ease;
+  }
+
+  html[data-sheet-open] [data-app-shell] {
+    transform: none;
+    border-radius: 0;
+    filter: brightness(0.82);
+  }
+}

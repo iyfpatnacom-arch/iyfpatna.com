@@ -46,6 +46,28 @@ function SheetOverlay({
   );
 }
 
+/**
+ * Marks the document while any sheet is mounted, so the page behind can recede.
+ *
+ * A counter rather than a boolean: two sheets can overlap — a nav sheet that
+ * opens a second one — and the first to close must not undo the effect while
+ * the other is still up. The flag lives on <html> because the shell it drives
+ * is inside <body>, and the sheet itself is portalled out of that shell, which
+ * is what keeps it from receding along with the page.
+ */
+let openSheets = 0;
+
+function useRecedeBehind() {
+  React.useEffect(() => {
+    openSheets += 1;
+    document.documentElement.dataset.sheetOpen = "true";
+    return () => {
+      openSheets -= 1;
+      if (openSheets === 0) delete document.documentElement.dataset.sheetOpen;
+    };
+  }, []);
+}
+
 function SheetContent({
   className,
   children,
@@ -53,6 +75,8 @@ function SheetContent({
   showCloseButton = true,
   ...props
 }) {
+  useRecedeBehind();
+
   return (
     <SheetPortal>
       <SheetOverlay />

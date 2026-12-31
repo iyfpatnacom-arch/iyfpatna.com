@@ -47,7 +47,7 @@ function isApiPath(pathname) {
 // questions; this answers the first. The links that point *into* the route
 // answer it too (see lib/donate-href.js), because those are prefixed with the
 // reader's current locale and never reach this function.
-const HINDI_FIRST = /^\/(donate|donation)(\/|$)/;
+const HINDI_FIRST = /^\/(donate|donation|join-seva)(\/|$)/;
 
 function hindiFirstRedirect(req) {
   const { pathname } = req.nextUrl;

@@ -1,6 +1,7 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import withSerwistInit from "@serwist/next";
 import { withPostHogConfig } from "@posthog/nextjs-config";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
@@ -35,7 +36,7 @@ const nextConfig = {
   },
 };
 
-export default withPostHogConfig(withSerwist(withNextIntl(nextConfig)), {
+const config = withPostHogConfig(withSerwist(withNextIntl(nextConfig)), {
   personalApiKey: process.env.POSTHOG_API_KEY ?? "",
   projectId: process.env.POSTHOG_PROJECT_ID,
   host: process.env.POSTHOG_HOST,
@@ -45,4 +46,17 @@ export default withPostHogConfig(withSerwist(withNextIntl(nextConfig)), {
     ),
     deleteAfterUpload: true,
   },
+});
+
+// Sentry wraps outermost so PostHog's sourcemap upload runs first. Sentry
+// uploads nothing unless SENTRY_AUTH_TOKEN is set.
+// shortcut: Sentry source-map upload is untested — PostHog's uploader has
+// deleteAfterUpload: true, so Sentry may find the maps already gone. Upgrade
+// when SENTRY_AUTH_TOKEN is set in CI: check a production stack trace is
+// readable, and if not, set PostHog's deleteAfterUpload to false.
+export default withSentryConfig(config, {
+  org: "iyfpatna",
+  project: "iyfpatna-com",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
 });

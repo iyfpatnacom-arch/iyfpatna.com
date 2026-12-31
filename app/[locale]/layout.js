@@ -170,6 +170,13 @@ export default async function LocaleLayout({ children, params }) {
   const content = (
     <NextIntlClientProvider>
       <TooltipProvider>
+        {/* The whole screen, as one box, so a sheet can push it back: see
+            `[data-app-shell]` in globals.css. It reproduces what <body> did
+            for these children before — a flex column that fills the page —
+            and exists only so there is something to scale. Sheets and toasts
+            portal to <body> and therefore sit outside it, which is the point:
+            the page recedes, the sheet does not. */}
+        <div data-app-shell className="flex flex-1 flex-col">
         <SiteHeader
           clerkConfigured={clerkConfigured}
           whatsappUrl={whatsappUrl}
@@ -188,6 +195,7 @@ export default async function LocaleLayout({ children, params }) {
         <PwaInstallGate />
         <YatraPromoModal />
         <Toaster position="top-center" />
+        </div>
       </TooltipProvider>
     </NextIntlClientProvider>
   );

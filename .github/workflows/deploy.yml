@@ -67,6 +67,11 @@ jobs:
       # existing .env.production when it starts the deployed standalone app.
       NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN }}
       NEXT_PUBLIC_POSTHOG_HOST: ${{ vars.NEXT_PUBLIC_POSTHOG_HOST }}
+      # Sentry runs alongside PostHog while the two are compared. The DSN is
+      # NEXT_PUBLIC_*, so it is inlined here at build time and setting it in
+      # the VPS .env.production would do nothing. Leaving the variable unset
+      # leaves Sentry switched off entirely (both init calls are guarded).
+      NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
       # The Meta Pixel is inlined at build time like everything else here, but
       # unlike the Clerk key it does not need to be set: both values default in
       # lib/analytics/meta.js, because a pixel ID that lived only in a
@@ -114,6 +119,9 @@ jobs:
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
           POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+          # Build-time only, like the PostHog key above: missing values leave
+          # Sentry source-map upload disabled without failing the deploy.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Assemble standalone bundle
         run: |

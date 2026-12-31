@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth-config";
 import { SETTING_KEYS, getSettingDoc } from "@/lib/settings";
 import {
+  COURSE_WHATSAPP_GROUP_URL,
   TEMPLE_WHATSAPP_GROUP_URL,
   WHATSAPP_GROUP_URL,
 } from "@/lib/site-config";
@@ -56,9 +57,10 @@ export default async function AdminSettingsPage({ params }) {
     );
   }
 
-  const [doc, templeDoc] = await Promise.all([
+  const [doc, templeDoc, courseDoc] = await Promise.all([
     getSettingDoc(SETTING_KEYS.whatsappGroupUrl),
     getSettingDoc(SETTING_KEYS.templeWhatsappGroupUrl),
+    getSettingDoc(SETTING_KEYS.courseWhatsappGroupUrl),
   ]);
 
   return (
@@ -91,6 +93,21 @@ export default async function AdminSettingsPage({ params }) {
 
       <p className="mt-3 text-sm text-muted-foreground">
         {t("temple_whatsapp_where")}
+      </p>
+
+      <Panel className="mt-10 p-6 md:p-8">
+        <WhatsappLinkForm
+          kind="course"
+          current={courseDoc?.value || COURSE_WHATSAPP_GROUP_URL}
+          isDefault={!courseDoc?.value}
+          updatedAt={
+            courseDoc?.updatedAt ? courseDoc.updatedAt.toISOString() : null
+          }
+        />
+      </Panel>
+
+      <p className="mt-3 text-sm text-muted-foreground">
+        {t("course_whatsapp_where")}
       </p>
     </div>
   );

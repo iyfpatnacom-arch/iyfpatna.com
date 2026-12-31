@@ -30,6 +30,8 @@ import {
   isValidAmount,
   suggestedAmounts,
 } from "@/lib/donations/sevas";
+import { NumberRoll } from "@/components/motion/NumberRoll";
+import { haptic } from "@/lib/playground/haptics";
 import { SEVA_LIST } from "@/lib/site-config";
 import { META_CURRENCY, trackMeta } from "@/lib/analytics/meta";
 import { startPayment } from "@/lib/payments/redirect";
@@ -602,7 +604,16 @@ function DonateDialog({ session, open, onClose }) {
 
         {/* ---------------------------------------------------- the amount */}
         <div className="flex flex-col gap-2.5">
-          <Label className="text-muted-foreground">{t("amount")}</Label>
+          <div className="flex items-baseline justify-between gap-3">
+            <Label className="text-muted-foreground">{t("amount")}</Label>
+            {/* Rolls only the digits that moved: ₹501 → ₹1,501 leaves the
+                "501" standing, because it did not change. */}
+            <NumberRoll
+              value={amount || 0}
+              format={(value) => `₹${format.number(value)}`}
+              className="text-lg font-semibold text-primary"
+            />
+          </div>
           <div role="group" className="flex flex-wrap gap-2">
             {chips.map((value) => {
               const selected = !customOpen && value === amount;
@@ -613,6 +624,8 @@ function DonateDialog({ session, open, onClose }) {
                   aria-pressed={selected}
                   disabled={stage !== "form"}
                   onClick={() => {
+                    /* A detent: the amount snaps from one step to the next. */
+                    haptic("bead");
                     setAmount(value);
                     setCustomOpen(false);
                     setCustom("");

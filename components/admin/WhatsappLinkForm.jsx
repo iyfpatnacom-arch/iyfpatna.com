@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WhatsappIcon } from "@/components/site/WhatsappIcon";
 import {
+  saveCourseWhatsappGroupUrl,
   saveTempleWhatsappGroupUrl,
   saveWhatsappGroupUrl,
 } from "@/app/[locale]/admin/settings/actions";
@@ -25,6 +26,11 @@ const KINDS = {
     save: saveTempleWhatsappGroupUrl,
     id: "temple-whatsapp-url",
     label: "temple_whatsapp_label",
+  },
+  course: {
+    save: saveCourseWhatsappGroupUrl,
+    id: "course-whatsapp-url",
+    label: "course_whatsapp_label",
   },
 };
 
